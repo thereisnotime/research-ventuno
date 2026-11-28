@@ -28,6 +28,7 @@ without someone pressing the power button. See [§5 of the README](../README.md#
 | 11b | Random `fastrpc_mmap failed` at load | `GGML_HEXAGON_MBUF=256,256` | llama.cpp env | ✅ Q8_0 and 8B load; ❌ 8B freezes mid-generation |
 | 12 | Vision encoder fails to map on the NPU | Run the image encoder on CPU | Runner | ✅ |
 | 13 | Genie crashes or returns empty replies | Streaming only, one session per request, eviction off, real call ids | Genie, runner | ✅ |
+| 14 | CPU-to-CPU phase handoffs rebooted anyway, and one reboot hung the board for 36 h | Reap the old server (it was a zombie that `pgrep` still listed); kill a stuck CPU server only if it holds no FastRPC device; log a reason before every reboot | Runner | ✅ tested on the board, not yet through a real handoff |
 
 ## 1. NPU firmware regression
 
@@ -199,6 +200,18 @@ the NPU.
 
 Not fixed: Genie ignores `response_format` (no JSON-schema output), and Genie Qwen3-VL-8B hangs on a ~1.7k-token
 prompt.
+
+## 14. Unneeded reboots between CPU phases
+
+- **Symptom:** the soak rebooted after CPU-only phases even though it is meant to skip the warm reboot there. On
+  2026-11-27 at 00:29 UTC that reboot hung in firmware (like fix 6's rare failure) and the board stayed dead for
+  about 36 hours until a power cycle.
+- **Cause:** the soak re-executes itself between phases (`execv` keeps the PID), so the old llama-server is still
+  its child. It exited cleanly on SIGTERM, but nobody reaped it, and `pgrep -x llama-server` lists zombies. The
+  60 s wait ran out every time and fell through to `reboot()`, about 63 s after each phase ended.
+- **Fix:** `live_servers()` reaps finished children and skips zombies. If a CPU server really ignores SIGTERM,
+  it is SIGKILLed only when it holds no `/dev/fastrpc-*` device (fix 7 still applies to anything on the NPU).
+  Every reboot now logs `{"event": "reboot", "reason": ...}` first, so the next one can be explained.
 
 ## What did not help
 

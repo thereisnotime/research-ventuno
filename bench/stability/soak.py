@@ -81,19 +81,62 @@ def used_npu(p):
     return p.get("engine", "llama") != "llama" or p.get("dev", "npu") == "npu"
 
 
+def reboot_because(reason):
+    log({"event": "reboot", "reason": reason, "pinned_mb": pinned_mb()})
+    reboot()
+
+
+def live_servers():
+    """PIDs of llama-server processes that are still running. The last phase's server is our own child (execv
+    keeps the PID), so once it exits it stays a zombie until reaped, and pgrep lists zombies too: that alone sent
+    every CPU-to-CPU handoff into the 60 s timeout and a warm reboot (hung the board on 2026-11-27)."""
+    while True:
+        try:
+            if os.waitpid(-1, os.WNOHANG)[0] == 0:
+                break
+        except ChildProcessError:
+            break
+    pids = []
+    for d in glob.glob("/proc/[0-9]*"):
+        try:
+            if open(f"{d}/comm").read().strip() == "llama-server" and "\nState:\tZ" not in open(f"{d}/status").read():
+                pids.append(int(os.path.basename(d)))
+        except OSError:
+            pass
+    return pids
+
+
+def holds_npu(pid):
+    """True if the process has a FastRPC (NPU) device open. Those must never be killed, only rebooted away."""
+    try:
+        return any("fastrpc" in os.readlink(f) for f in glob.glob(f"/proc/{pid}/fd/*"))
+    except OSError:
+        return True
+
+
 def next_phase(prev):
     """Start the next phase. Reboot only when the last one touched the NPU or left buffers pinned: warm
     reboots sometimes hang this board in firmware where no watchdog reaches, so CPU-only phases skip them."""
-    if used_npu(prev) or pinned_mb() > 100:
-        reboot()
+    if used_npu(prev):
+        reboot_because("previous phase used the NPU")
+    if (pinned_mb() or 0) > 100:
+        reboot_because("buffers left pinned")
     # The last phase's CPU-only llama-server outlives execv: stop it (SIGTERM, it holds no NPU session)
     subprocess.run(["pkill", "-TERM", "-x", "llama-server"])
     for _ in range(60):
-        if subprocess.run(["pgrep", "-x", "llama-server"], capture_output=True).returncode:
+        if not live_servers():
             break
         time.sleep(1)
     else:
-        reboot()
+        stuck = live_servers()
+        if any(holds_npu(p) for p in stuck):
+            reboot_because(f"llama-server {stuck} ignored SIGTERM and holds the NPU")
+        for p in stuck:
+            os.kill(p, 9)
+        time.sleep(10)
+        if live_servers():
+            reboot_because(f"llama-server {stuck} survived SIGKILL")
+        log({"event": "killed stuck CPU llama-server", "pids": stuck})
     log({"event": "next phase without reboot", "pinned_mb": pinned_mb()})
     os.execv("/usr/bin/python3", ["python3", __file__])
 
@@ -137,8 +180,8 @@ if P.get("kind") == "suite":
                 os.remove(f"{MODELS}/{f}")
         log({"event": "handed to suite"})
         prev = PLAN[state["phase"] - 1] if state["phase"] else {}
-        if used_npu(prev) or pinned_mb() > 100:
-            reboot()
+        if used_npu(prev) or (pinned_mb() or 0) > 100:
+            reboot_because("handing a clean NPU to the suite")
         subprocess.run(["systemctl", "start", "--no-block", "veni-bench"])
     last, still = None, 0
     while True:
@@ -146,7 +189,7 @@ if P.get("kind") == "suite":
         if subprocess.run(["systemctl", "is-enabled", "-q", "veni-bench"]).returncode != 0:
             log({"event": "suite finished"})
             state = {"phase": state["phase"] + 1}; save_state()
-            reboot()
+            reboot_because("suite finished")
         tr = sorted(glob.glob(f"{SUITE}/logs/*.transcript.jsonl"), key=os.path.getmtime)
         # A download in progress counts as progress: the model directory keeps growing
         models = sum(e.stat().st_size for e in os.scandir(MODELS) if e.is_file())
