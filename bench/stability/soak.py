@@ -301,6 +301,27 @@ if P.get("kind") == "code":
     os.execv("/usr/bin/python3", ["python3", __file__])
 
 
+if P.get("kind") == "serve":
+    # Model server for a benchmark driven from another machine (Aider Polyglot, bench/aider/). The driver writes
+    # the done flag when it has finished; the deadline is the cap. A dead or unresponsive server resets the board
+    # and the phase resumes after the reboot; the driver retries the exercise it was on.
+    DONE = f"{HOME}/serve-done-{P['name']}"
+    bad = 0
+    while time.time() < state["deadline"] and not os.path.exists(DONE):
+        time.sleep(30)
+        if srv is not None and srv.poll() is not None:
+            reset(f"serve: llama-server exited (rc {srv.returncode})")
+        try:
+            urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=10)
+            bad = 0
+        except Exception as e:
+            bad += 1
+            if bad >= 10:
+                reset(f"serve: /health failing for 5 min ({e})")
+    log({"event": "serve finished", "driver_done": os.path.exists(DONE)})
+    state["deadline"] = 0; save_state()
+    os.execv("/usr/bin/python3", ["python3", __file__])
+
 def request(n):
     """One streamed request. Returns (latency, ttft, tokens, gen t/s, tool call made)."""
     body = {"model": P.get("model", "m"), "messages": [{"role": "user", "content": PROMPTS[n % len(PROMPTS)]}],

@@ -1,0 +1,7 @@
+# The board serves one model as "m" on llama-server's OpenAI-compatible API.
+# CPU answers with long prompts can take well over aider's 600 s default, so the timeout is raised.
+- name: openai/m
+  edit_format: whole
+  extra_params:
+    timeout: 3600
+    max_tokens: 4096
