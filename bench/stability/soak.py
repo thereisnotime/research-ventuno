@@ -5,7 +5,8 @@ The phases are listed in plan.json and run in order. Each phase starts from a fr
 request (latency, t/s, ok, pinned DMA-buf, temperatures) to soak-<name>.jsonl and runs until its own deadline.
 A request stuck for 5 min, or a server that dies, counts as a freeze: it is logged and the board is reset via sysrq
 (never a kill of the NPU process). The unit restarts after boot and carries on with the same phase. When a phase's
-time is up the next phase is selected and the board rebooted; after the last phase the unit disables itself."""
+time is up the next phase is selected and the board rebooted; after the last phase the unit disables itself.
+Phases can name the board they run on ("host"), so VENI, VIDI and VICI can share the queue."""
 import glob, json, os, re, subprocess, threading, time, urllib.error, urllib.request
 
 HOME = "/home/arduino/llm-bench/soak"
@@ -24,12 +25,32 @@ TOOLS = [{"type": "function", "function": {"name": "set_light", "description": "
           "parameters": {"type": "object", "properties": {"room": {"type": "string"}, "brightness": {"type": "integer"}},
                          "required": ["room", "brightness"]}}}]
 
+# Several boards share one plan: a phase runs on the board named in its "host" (VENI when there is none) and the
+# others skip it. Every row gets the board's name and kernel.
+HOST, KERNEL = os.uname().nodename.upper(), os.uname().release
+
+
+def mine(i):
+    return PLAN[i].get("host", "VENI").upper() == HOST
+
+
+def next_mine(i):
+    """Index of this board's first phase at or after i (len(PLAN) when there is none)."""
+    while i < len(PLAN) and not mine(i):
+        i += 1
+    return i
+
+
 state = json.load(open(STATE)) if os.path.exists(STATE) else {"phase": 0}
+if next_mine(state["phase"]) != state["phase"]:
+    state = {"phase": next_mine(state["phase"])}
+    json.dump(state, open(STATE, "w")); os.sync()
 P = PLAN[state["phase"]] if state["phase"] < len(PLAN) else None
 OUT = f"{HOME}/soak-{P['name']}.jsonl" if P else f"{HOME}/soak-done.jsonl"
 
 
 def log(row):
+    row["host"], row["kernel"] = HOST, KERNEL
     row["ts"] = time.strftime("%F %T")
     row["uptime_s"] = int(float(open("/proc/uptime").read().split()[0]))
     open(OUT, "a").write(json.dumps(row) + "\n"); os.sync()
@@ -220,7 +241,8 @@ if engine == "llama":
     model = f"{MODELS}/{P['file']}"
     if not os.path.exists(model):
         # Disk is small: keep only the model of the next phase (if it is the same), re-download the rest later
-        nxt = PLAN[state["phase"] + 1].get("file") if state["phase"] + 1 < len(PLAN) else None
+        nxt_i = next_mine(state["phase"] + 1)
+        nxt = PLAN[nxt_i].get("file") if nxt_i < len(PLAN) else None
         for f in os.listdir(MODELS):
             if (f.endswith(".gguf") and f != nxt) or f.endswith(".part"):
                 os.remove(f"{MODELS}/{f}")

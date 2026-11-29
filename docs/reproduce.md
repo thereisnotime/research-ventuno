@@ -173,8 +173,13 @@ reply for 5 minutes (7 for coding) is logged as a freeze and the board is reset 
 ```
 
 Phase keys: `dev` (`npu` default, or `cpu`), `env`, `server_args`, `llama` (build directory), `engine`
-(`llama`, `genie`, `applab`), `model` (name sent to Genie or App Lab). Our full plan is
+(`llama`, `genie`, `applab`), `model` (name sent to Genie or App Lab), `host` (board that runs it). Our full plan is
 [`bench/stability/plan.json`](../bench/stability/plan.json).
+
+Several boards can share one plan: give every board the same `plan.json` and set `host` to the board's hostname
+on each phase (no `host` means VENI). A board skips phases that aren't its own, and every row it logs carries
+`host` and `kernel`. From phase 35 on, our queue is split between VENI and two more VENTUNO Qs, VIDI and VICI,
+set up the same way (same kernel `6.8.0-1089-qcom`, DSP firmware 20260612, llama.cpp builds and memory limit).
 
 ```bash
 mkdir -p ~/llm-bench/soak

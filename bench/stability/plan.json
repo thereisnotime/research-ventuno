@@ -494,7 +494,8 @@
    "go",
    "rs",
    "ts"
-  ]
+  ],
+  "host": "VICI"
  },
  {
   "name": "code.multi.qwen2.5-coder-7b.npu",
@@ -511,7 +512,8 @@
    "go",
    "rs",
    "ts"
-  ]
+  ],
+  "host": "VIDI"
  },
  {
   "name": "code.multi.deepseek-coder-v2-lite.cpu",
@@ -529,27 +531,8 @@
    "go",
    "rs",
    "ts"
-  ]
- },
- {
-  "llama": "/home/arduino/llama-npu-b12244",
-  "server_args": [
-   "-np",
-   "1",
-   "--load-mode",
-   "mmap+mlock",
-   "--cache-ram",
-   "0"
   ],
-  "dev": "cpu",
-  "kind": "code",
-  "hours": 24,
-  "name": "code.gpt-oss-20b.cpu",
-  "file": "gpt-oss-20b-MXFP4.gguf",
-  "url": "https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/resolve/main/gpt-oss-20b-MXFP4.gguf",
-  "thinking": true,
-  "ctx": 8192,
-  "watchdog": 1800
+  "host": "VIDI"
  },
  {
   "llama": "/home/arduino/llama-npu-b12244",
@@ -574,24 +557,28 @@
    "go",
    "rs",
    "ts"
-  ]
+  ],
+  "host": "VIDI"
  },
  {
   "name": "suite.retry",
   "kind": "suite",
-  "hours": 12
+  "hours": 12,
+  "host": "VENI"
  },
  {
   "name": "genie.qwen3-4b",
   "hours": 12,
   "engine": "genie",
-  "model": "qwen3_4b_instruct_2507"
+  "model": "qwen3_4b_instruct_2507",
+  "host": "VENI"
  },
  {
   "name": "applab.gemma-4-e4b",
   "hours": 12,
   "engine": "applab",
-  "model": "gemma-4-E4B_q4_0-it"
+  "model": "gemma-4-E4B_q4_0-it",
+  "host": "VENI"
  },
  {
   "name": "code.bonsai-2.5-27b.cpu",
@@ -610,7 +597,29 @@
    "0"
   ],
   "ctx": 4096,
-  "watchdog": 3600
+  "watchdog": 3600,
+  "host": "VENI"
+ },
+ {
+  "llama": "/home/arduino/llama-npu-b12244",
+  "server_args": [
+   "-np",
+   "1",
+   "--load-mode",
+   "mmap+mlock",
+   "--cache-ram",
+   "0"
+  ],
+  "dev": "cpu",
+  "kind": "code",
+  "hours": 24,
+  "name": "code.gpt-oss-20b.cpu",
+  "file": "gpt-oss-20b-MXFP4.gguf",
+  "url": "https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/resolve/main/gpt-oss-20b-MXFP4.gguf",
+  "thinking": true,
+  "ctx": 8192,
+  "watchdog": 1800,
+  "host": "VENI"
  },
  {
   "name": "serve.aider.qwen3-30b-a3b-2507.cpu",
@@ -632,7 +641,8 @@
    "-ctv",
    "q8_0"
   ],
-  "ctx": 12288
+  "ctx": 12288,
+  "host": "VICI"
  },
  {
   "name": "serve.aider.qwen3-4b.npu",
@@ -644,6 +654,7 @@
    "-np",
    "1"
   ],
-  "ctx": 12288
+  "ctx": 12288,
+  "host": "VICI"
  }
 ]
