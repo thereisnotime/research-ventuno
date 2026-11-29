@@ -675,6 +675,15 @@ the reset. Reply limits are 768 tokens (hidden) and 1280 (self-test); 3072 / 409
 for both variants in the "8k" runs. Each request has a watchdog (420 s, 30 to 60 min for thinking models) that
 resets the board if no reply comes back.
 
+**What this test does not show.** HumanEval tasks are short, self-contained functions with a complete spec, and the
+set has been public since 2021, so most of these models have likely seen the problems or close copies in training.
+Scores here rank the models against each other on this board; they are not a measure of real coding work, which
+means reading existing code across files, longer context, iterating on test failures, and doing it fast enough to
+be interactive. At the board's speeds (minutes per answer, much slower with thinking or long context) none of these
+models is a practical day-to-day coding assistant; the best ones are usable offline for small functions, scripts
+and snippets. A harder run (Aider Polyglot: 225 exercises in six languages, two attempts with test feedback) is
+queued for the top two models.
+
 ![Coding](docs/figures/coding.svg)
 
 *Figure 6. Hidden-test passes vs fully correct self-written asserts, per model.*
@@ -852,6 +861,8 @@ log, watchdog configuration and recovery procedure are in [docs/board-notes.md](
 - The original early runs predate transcript capture; their pages show pass/fail only (see the `*.tr` reruns).
 - Queued, not yet run: Go/Rust/TypeScript coding for the other models (Table 10 has Gemma, Qwen3-30B-A3B,
   Qwen3-4B on llama.cpp and Genie, LFM2-8B-A1B, LFM2.5-1.2B, Qwen3-4B-Thinking and Granite 4.2 3B so far).
+- The coding test is HumanEval-sized and likely contaminated (§4.12). It ranks models but says little about real,
+  multi-file coding; Aider Polyglot is queued for Qwen3-30B-A3B and Qwen3-4B.
 - The Adreno 623 GPU (Mesa Turnip Vulkan) is still untested: the GPU items ran before llama.cpp's Vulkan build
   was installed on the board, so they failed without measuring anything and are left out of the tables.
 
