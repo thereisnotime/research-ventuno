@@ -313,7 +313,7 @@ if P.get("kind") == "code":
     arm()
     try:
         code_bench.run(port, P.get("model", "m"), engine, row, done, P.get("thinking", False), P.get("budget"),
-                       P.get("langs"))
+                       P.get("langs"), P.get("variants"))
     except urllib.error.HTTPError as e:
         # App Lab answers /health before its model has loaded, and reports a failed load as HTTP 500 on the first request
         dog[0].cancel()

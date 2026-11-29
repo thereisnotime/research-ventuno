@@ -475,8 +475,7 @@
   ],
   "langs": [
    "go",
-   "rs",
-   "ts"
+   "rs"
   ]
  },
  {
@@ -516,6 +515,60 @@
   "host": "VIDI"
  },
  {
+  "name": "code.multi.granite-4.2-3b.cpu.long.ts-hidden",
+  "kind": "code",
+  "hours": 72,
+  "file": "granite-4.2-3b-Q4_0.gguf",
+  "url": "https://huggingface.co/ibm-granite/granite-4.2-3b-GGUF/resolve/main/granite-4.2-3b-Q4_0.gguf",
+  "llama": "/home/arduino/llama-npu-b12244",
+  "server_args": [
+   "-np",
+   "1"
+  ],
+  "dev": "cpu",
+  "thinking": true,
+  "ctx": 12288,
+  "watchdog": 3600,
+  "budget": [
+   8192,
+   8192
+  ],
+  "langs": [
+   "ts"
+  ],
+  "variants": [
+   "hidden"
+  ],
+  "host": "VIDI"
+ },
+ {
+  "name": "code.multi.granite-4.2-3b.cpu.long.ts-selftest",
+  "kind": "code",
+  "hours": 72,
+  "file": "granite-4.2-3b-Q4_0.gguf",
+  "url": "https://huggingface.co/ibm-granite/granite-4.2-3b-GGUF/resolve/main/granite-4.2-3b-Q4_0.gguf",
+  "llama": "/home/arduino/llama-npu-b12244",
+  "server_args": [
+   "-np",
+   "1"
+  ],
+  "dev": "cpu",
+  "thinking": true,
+  "ctx": 12288,
+  "watchdog": 3600,
+  "budget": [
+   8192,
+   8192
+  ],
+  "langs": [
+   "ts"
+  ],
+  "variants": [
+   "selftest"
+  ],
+  "host": "VICI"
+ },
+ {
   "name": "code.multi.deepseek-coder-v2-lite.cpu",
   "kind": "code",
   "hours": 72,
@@ -527,32 +580,6 @@
    "1"
   ],
   "dev": "cpu",
-  "langs": [
-   "go",
-   "rs",
-   "ts"
-  ],
-  "host": "VIDI"
- },
- {
-  "llama": "/home/arduino/llama-npu-b12244",
-  "server_args": [
-   "-np",
-   "1",
-   "--load-mode",
-   "mmap+mlock",
-   "--cache-ram",
-   "0"
-  ],
-  "dev": "cpu",
-  "kind": "code",
-  "hours": 72,
-  "name": "code.multi.gpt-oss-20b.cpu",
-  "file": "gpt-oss-20b-MXFP4.gguf",
-  "url": "https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/resolve/main/gpt-oss-20b-MXFP4.gguf",
-  "thinking": true,
-  "ctx": 8192,
-  "watchdog": 1800,
   "langs": [
    "go",
    "rs",
@@ -581,26 +608,6 @@
   "host": "VENI"
  },
  {
-  "name": "code.bonsai-2.5-27b.cpu",
-  "kind": "code",
-  "hours": 48,
-  "dev": "cpu",
-  "file": "Ternary-Bonsai-2.5-27B-Q2_0.gguf",
-  "url": "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF/resolve/main/Ternary-Bonsai-2.5-27B-Q2_0.gguf",
-  "llama": "/home/arduino/llama-npu-b12244",
-  "server_args": [
-   "-np",
-   "1",
-   "--load-mode",
-   "mmap+mlock",
-   "--cache-ram",
-   "0"
-  ],
-  "ctx": 4096,
-  "watchdog": 3600,
-  "host": "VENI"
- },
- {
   "llama": "/home/arduino/llama-npu-b12244",
   "server_args": [
    "-np",
@@ -619,6 +626,52 @@
   "thinking": true,
   "ctx": 8192,
   "watchdog": 1800,
+  "host": "VENI"
+ },
+ {
+  "llama": "/home/arduino/llama-npu-b12244",
+  "server_args": [
+   "-np",
+   "1",
+   "--load-mode",
+   "mmap+mlock",
+   "--cache-ram",
+   "0"
+  ],
+  "dev": "cpu",
+  "kind": "code",
+  "hours": 72,
+  "name": "code.multi.gpt-oss-20b.cpu",
+  "file": "gpt-oss-20b-MXFP4.gguf",
+  "url": "https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/resolve/main/gpt-oss-20b-MXFP4.gguf",
+  "thinking": true,
+  "ctx": 8192,
+  "watchdog": 1800,
+  "langs": [
+   "go",
+   "rs",
+   "ts"
+  ],
+  "host": "VENI"
+ },
+ {
+  "name": "code.bonsai-2.5-27b.cpu",
+  "kind": "code",
+  "hours": 48,
+  "dev": "cpu",
+  "file": "Ternary-Bonsai-2.5-27B-Q2_0.gguf",
+  "url": "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF/resolve/main/Ternary-Bonsai-2.5-27B-Q2_0.gguf",
+  "llama": "/home/arduino/llama-npu-b12244",
+  "server_args": [
+   "-np",
+   "1",
+   "--load-mode",
+   "mmap+mlock",
+   "--cache-ram",
+   "0"
+  ],
+  "ctx": 4096,
+  "watchdog": 3600,
   "host": "VENI"
  },
  {
@@ -642,7 +695,7 @@
    "q8_0"
   ],
   "ctx": 12288,
-  "host": "VICI"
+  "host": "VIDI"
  },
  {
   "name": "serve.aider.qwen3-4b.npu",

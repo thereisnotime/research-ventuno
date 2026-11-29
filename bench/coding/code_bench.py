@@ -188,13 +188,13 @@ def grade(t, variant, text):
     return row
 
 
-def run_langs(port, model, engine, log, done, thinking, budget, langs):
+def run_langs(port, model, engine, log, done, thinking, budget, langs, variants=None):
     """Go/Rust/TypeScript: collect replies only (graded later off the board). Same budgets as Python, plus 256
     tokens for the more verbose languages."""
     global CURRENT
     for lang in langs:
         L = LANGS[lang]
-        for variant in ("hidden", "selftest"):
+        for variant in variants or ("hidden", "selftest"):
             for t in lang_tasks(lang):
                 if (lang, variant, t["task_id"]) in done:
                     continue
@@ -208,11 +208,12 @@ def run_langs(port, model, engine, log, done, thinking, budget, langs):
                      "chunks": chunks, "hidden": None, "reply": text[:8000]})
 
 
-def run(port, model, engine, log, done=(), thinking=False, budget=None, langs=None):
-    """Log one row per (variant, task) via log(); tasks already in `done` are skipped (resume after a reset)."""
+def run(port, model, engine, log, done=(), thinking=False, budget=None, langs=None, variants=None):
+    """Log one row per (variant, task) via log(); tasks already in `done` are skipped (resume after a reset).
+    `variants` limits a Go/Rust/TypeScript run to "hidden" or "selftest", so one model can be split across boards."""
     global CURRENT
     if langs:
-        return run_langs(port, model, engine, log, done, thinking, budget, langs)
+        return run_langs(port, model, engine, log, done, thinking, budget, langs, variants)
     for variant in ("hidden", "selftest"):
         for t in TASKS:
             if (variant, t["task_id"]) in done:
