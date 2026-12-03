@@ -672,7 +672,8 @@
   ],
   "ctx": 4096,
   "watchdog": 3600,
-  "host": "VENI"
+  "host": "none",
+  "moved_to": 49
  },
  {
   "name": "serve.aider.qwen3-30b-a3b-2507.cpu",
@@ -709,5 +710,48 @@
   ],
   "ctx": 12288,
   "host": "VICI"
+ },
+ {
+  "name": "serve.aider.qwen3-30b-a3b-2507.cpu",
+  "kind": "serve",
+  "hours": 48,
+  "dev": "cpu",
+  "file": "Qwen_Qwen3-30B-A3B-Instruct-2507-Q2_K.gguf",
+  "url": "https://huggingface.co/bartowski/Qwen_Qwen3-30B-A3B-Instruct-2507-GGUF/resolve/main/Qwen_Qwen3-30B-A3B-Instruct-2507-Q2_K.gguf",
+  "llama": "/home/arduino/llama-npu-b12244",
+  "server_args": [
+   "-np",
+   "1",
+   "--load-mode",
+   "mmap+mlock",
+   "--cache-ram",
+   "0",
+   "-ctk",
+   "q8_0",
+   "-ctv",
+   "q8_0"
+  ],
+  "ctx": 12288,
+  "host": "VIDI"
+ },
+ {
+  "name": "code.bonsai-2.5-27b.cpu",
+  "kind": "code",
+  "hours": 48,
+  "dev": "cpu",
+  "file": "Ternary-Bonsai-2.5-27B-Q2_0.gguf",
+  "url": "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF/resolve/main/Ternary-Bonsai-2.5-27B-Q2_0.gguf",
+  "llama": "/home/arduino/llama-npu-b12244",
+  "server_args": [
+   "-np",
+   "1",
+   "--load-mode",
+   "mmap+mlock",
+   "--cache-ram",
+   "0"
+  ],
+  "ctx": 4096,
+  "watchdog": 3600,
+  "host": "VIDI"
  }
 ]

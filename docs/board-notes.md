@@ -321,6 +321,18 @@ Fix: `bench/stability/applab-override.yaml` is merged over Arduino's compose fil
 instead of freezing the board. After the change the container stayed flat at 2.9 GB and available memory at
 8.07 GB, where before it fell about 45 MB/min. The run resumed where it stopped (rows already logged are skipped).
 
+Idle boards on 2026-12-01/03: two causes. VENI's runner was OOM-killed at 04:06 UTC on 12-01 while loading
+gpt-oss-20b with `--load-mode mmap+mlock` (phase 43): 12.1 GB locked plus ~1.5 GB anon and kernel memory is exactly
+the old `MemoryMax=13G`, and with `Restart=no` it sat failed for 2.5 days. The limit is now 13.5G, which still
+leaves about 1 GB for the OS (it uses ~0.5 GB); mlock stays, because plain mmap is what livelocked the board on
+11-16. Second, unattended-upgrades runs needrestart every morning around 06:20-06:50 and it restarted `veni-soak`
+mid-phase on VICI (12-01 and 12-02) and VIDI (12-03). On a CPU phase that only costs a reload, but on VICI it killed
+the NPU llama-server of the Aider Qwen3-4B run, the reload failed twice with `fastrpc_mmap failed` (9 GB still
+pinned) and the runner skipped the phase with 6 of 225 exercises done. `tools/board/needrestart-veni.conf` goes in
+`/etc/needrestart/conf.d/` so apt never restarts the runners. The Aider Qwen3-4B phase (47) runs again on VICI;
+Bonsai moves from VENI to VIDI (phase 49), after VIDI's Aider Qwen3-30B run, which gets a 48 h continuation
+(phase 48, same name, so the driver carries on) because at ~2 exercises/h it won't finish inside its 96 h cap.
+
 `~/llm-bench/suite/suite.py` runs as `veni-bench.service`, one item at a time, and disables itself when
 the queue is done. Per model: `llama-bench` (pp512/tg128, empty and 2048-token context, 3 reps)
 and a server pass through the OpenAI API. Server pass: load time, generation speed, prefill on a 1.7k-token prompt with a
