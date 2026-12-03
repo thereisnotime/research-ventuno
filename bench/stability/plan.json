@@ -613,7 +613,7 @@
    "-np",
    "1",
    "--load-mode",
-   "mmap+mlock",
+   "mmap",
    "--cache-ram",
    "0"
   ],
@@ -634,7 +634,7 @@
    "-np",
    "1",
    "--load-mode",
-   "mmap+mlock",
+   "mmap",
    "--cache-ram",
    "0"
   ],
