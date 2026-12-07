@@ -52,7 +52,10 @@ cd /w; for d in */; do d=${d%/}; ( cd $d
 
 
 def blocks(text, lang):
-    return [b.strip() + "\n" for b in re.findall(rf"```(?:{FENCES[lang]})?[ \t]*\n(.*?)```", text, re.S | re.I)]
+    # Fences count only at the start of a line: gpt-oss puts ``` examples inside Rust doc comments (/// ```),
+    # which used to end the code block early
+    return [b.strip() + "\n" for b in re.findall(rf"^[ \t]*```(?:{FENCES[lang]})?[ \t]*\n(.*?)^[ \t]*```", text,
+                                                 re.S | re.I | re.M)]
 
 
 def split_tests(code, lang):
