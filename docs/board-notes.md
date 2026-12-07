@@ -333,6 +333,25 @@ pinned) and the runner skipped the phase with 6 of 225 exercises done. `tools/bo
 Bonsai moves from VENI to VIDI (phase 49), after VIDI's Aider Qwen3-30B run, which gets a 48 h continuation
 (phase 48, same name, so the driver carries on) because at ~2 exercises/h it won't finish inside its 96 h cap.
 
+gpt-oss and mlock again (2026-12-03): with the higher cap, phase 44 (gpt-oss Go/Rust/TypeScript) still died at load
+three times in 7 minutes with `mmap+mlock` (twice `llama-server` rc -9, once the whole unit OOM-killed). The kernel
+log has the reason: 11.8 GB of file pages locked plus about 3 GB of anonymous memory for the CPU-repacked weights,
+`anon-rss:3117348kB, file-rss:11827456kB`. Both gpt-oss phases now load with plain mmap and `--cache-ram 0`, the
+same load mode as its 11-15/16 Python rows; the Go/Rust/TypeScript run then finished 232 tasks in 11.8 h without a
+problem. Phase 43 (the 2 missing Python tasks) had already passed its deadline while the runner sat failed, so those
+2 tasks were never run.
+
+Aider results lost (2026-12-04): the Aider driver ran on a workstation, not on the boards, and kept its work
+directory in `~/.cache/veni-aider`. That machine rebooted into an OS upgrade on 12-04 at 14:00 UTC and the directory
+was gone afterwards, with every exercise result and chat log of the Qwen3-30B (phase 46) and Qwen3-4B (phase 47)
+runs. Nothing had been copied into `results/aider/` yet. The boards kept serving until their deadlines (VIDI's
+phase 48 to 12-06 14:06, VICI's phase 47 to 12-06 14:09) with no client: the 30B's server log shows 649 requests
+over its first three boots and none in phase 48. Only the boards' phase logs are kept. A rerun should keep the work
+directory somewhere that survives a reboot and copy results out as they finish.
+
+Queue finished 2026-12-07: Ternary-Bonsai-2.5-27B's Python coding run (phase 49, VIDI) ended at 03:02 UTC, and all
+three boards are at the end of the plan (`plan_state` 50).
+
 `~/llm-bench/suite/suite.py` runs as `veni-bench.service`, one item at a time, and disables itself when
 the queue is done. Per model: `llama-bench` (pp512/tg128, empty and 2048-token context, 3 reps)
 and a server pass through the OpenAI API. Server pass: load time, generation speed, prefill on a 1.7k-token prompt with a

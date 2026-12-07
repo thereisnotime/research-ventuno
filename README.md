@@ -2,7 +2,7 @@
 
 - **Hardware:** Arduino VENTUNO Q (Qualcomm QCS8300, Hexagon NPU, 16 GB LPDDR)
 - **Engines:** llama.cpp (Hexagon/HTP and CPU backends), Qualcomm Genie (QNN)
-- **Data collected:** 2026-11-08 to 2026-11-10 · **Status:** complete for the models listed; see §6 for open items
+- **Data collected:** 2026-11-08 to 2026-12-07 (main suite 11-08 to 11-18; coding and soaks to 12-07, on three boards from 11-29) · **Status:** complete for the models listed; see §6 for open items
 
 ## Abstract
 
@@ -162,7 +162,7 @@ Table 1. Each model's run with the highest tools+quiz score (wedged or crashed r
 | 👁️ Vision, speed | Qwen3.5-4B, NPU + CPU image encoder | 3/4 images, 3.9 s/image, 7/7 tools |
 | 👁️ Vision, quality | Ministral 3 8B, NPU + CPU image encoder | 3/4 images, 14.3 s/image, 7/7 tools, 11/12 quiz |
 | 🏅 Vendor-supported path | Gemma 4 E4B via Arduino App Lab | 7/7 tools, 11/12 quiz, 9.8 t/s, 359 t/s prefill; fails on plain llama.cpp |
-| 💻 Coding | gpt-oss-20b (MXFP4), llama.cpp, CPU | 39/41 HumanEval subset (95%), 91 s/task, needs 12 GB; close second: Qwen3-30B-A3B CPU 37/41 at 36 s/task; best on the NPU: Gemma 4 E4B via App Lab 36/41 at 48 s/task; fastest good: Qwen3-4B-2507 NPU 35/41 at 27 s/task; §4.12 |
+| 💻 Coding | gpt-oss-20b (MXFP4), llama.cpp, CPU | 39/41 HumanEval subset (95%), 91 s/task, needs 12 GB; 85 / 87 / 82% in TypeScript / Go / Rust, best in each; close second: Qwen3-30B-A3B CPU 37/41 at 36 s/task; best on the NPU: Gemma 4 E4B via App Lab 36/41 at 48 s/task; fastest good: Qwen3-4B-2507 NPU 35/41 at 27 s/task; §4.12 |
 | 🧠 Best answers, no NPU | Qwen3-30B-A3B-Instruct-2507 (Q2_K), llama.cpp, CPU | 7/7 tools, 12/12 quiz, 10 t/s, but 13 t/s prefill (a 1.7k-token prompt takes 2 min) and 12 GB |
 | 🎯 Vision, accuracy | Gemma 3 4B | 4/4 images, but 27.7 s/image and 1/7 tools |
 
@@ -381,10 +381,10 @@ Table 3. `pp512` / `tg128` throughput in tokens/s at context depth 0 and 2048.
 | qwen3-8b.npu.server.tr | hung (NPU wedged on the first request, board reset by hand) |
 | qwen3-8b.npu.server.tr2 | hung after tool case 5 of 7 (NPU wedged, sysrq reset); [partial transcript](results/performance/transcripts/qwen3-8b.npu.server.tr2.transcript.jsonl) |
 | qwen3-4b-thinking-2507.npu.bench.new, .server.new | no progress for 15 min, soak watcher reset; both passed on the retry |
-| granite-4.2-3b.npu.server.new | no progress for 15 min (NPU stall), soak watcher reset; retry queued |
+| granite-4.2-3b.npu.server.new | no progress for 15 min (NPU stall), soak watcher reset; passed on the retry ([`.retry`](reports/granite-4.2-3b.npu.server.new.retry.md)) |
 | deepseek-coder-v2-lite.cpu.bench.new | download stalled on a full disk, soak watcher reset; passed on the retry |
 | gpt-oss-20b.cpu.server.new | silent for 15 min while loading with `--load-mode mmap+mlock`, soak watcher reset. The same model's `.bench.new` item ran the server tests with plain mmap, so the server numbers above come from that run |
-| qwen3-30b-a3b-2507.cpu.bench.new | refused: gpt-oss's 12 GB file was still on disk after the reset. llama-bench for both big MoE models is queued again |
+| qwen3-30b-a3b-2507.cpu.bench.new | refused: gpt-oss's 12 GB file was still on disk after the reset. llama-bench for both big MoE models passed on the retry ([Qwen3-30B](reports/qwen3-30b-a3b-2507.cpu.llamabench.retry.md), [gpt-oss at depth 0](reports/gpt-oss-20b.cpu.llamabench.retry.d0.md)) |
 
 ### 4.6 llama.cpp build comparison
 
@@ -659,6 +659,27 @@ Table 8. Soak variants, 4 hours each.
 - The `-np 1` log has one wedge row at load: Genie still held NPU memory from the prompt-size probe, so the first
   load failed and the script rebooted. That is not a freeze during serving.
 
+**12-hour soaks of the other recommended paths** ([raw logs](results/stability/)). Same prompts, tool calls and
+freeze rule as Table 7, 12 hours each on VENI: LFM2-8B-A1B on the CPU (2026-11-12/13, the "safe 24/7" pick),
+then Genie's Qwen3-4B and Gemma 4 E4B through App Lab (2026-11-30 to 12-01).
+
+Table 8b. 12-hour soaks, one per engine.
+
+| Run | Requests | Failed | Freezes | Gen t/s (avg, range) | Tools | Max °C | Pinned MB | Latency avg / worst |
+|---|---|---|---|---|---|---|---|---|
+| Qwen3-4B-2507, llama.cpp NPU (Table 7) | 1766 | 0 | 2 | 11.1 (10.1–12.7) | 252/252 | 36–40 | 3475 | 22 / 112 s |
+| LFM2-8B-A1B, llama.cpp CPU | 3528 | 0 | **0** | 24.0 (13.6–24.5) | 504/504 | 36–42 | 0 | 10 / 29 s |
+| Qwen3-4B-2507, Genie | 2155 | 0 | **0** | 16.7 (15.4–17.4) | 307/307 | 35–45 | 4939 | 18 / 141 s |
+| Gemma 4 E4B, App Lab | 1565 | 0 | **0** | 9.6 (9.3–10.0) | 223/223 | 35–41 | 3351 | 26 / 60 s |
+
+- **None of the three froze** and none slowed down: the average of the last 100 long answers is within about 1% of
+  the first 100 in every run, and pinned NPU memory stayed flat (no leak).
+- Genie's and App Lab's worst latencies are the first request after start (118 s and 21 s before the first token
+  while the runtime warms up); after that Genie answers its first token in a median 0.13 s and App Lab in 0.42 s.
+- LFM2-8B-A1B's single 13.6 t/s answer is one outlier in 3528; it averaged 24.0 t/s from start to end.
+- One 12-hour run per engine is not proof of stability. Still, Genie and App Lab's own llama.cpp runner both went
+  through the same load on the NPU without a freeze, where our llama.cpp NPU build froze twice in Table 7.
+
 ### 4.12 Coding test
 
 Two variants on the same 41 HumanEval tasks (every 4th of the 164), temperature 0, script
@@ -681,8 +702,8 @@ Scores here rank the models against each other on this board; they are not a mea
 means reading existing code across files, longer context, iterating on test failures, and doing it fast enough to
 be interactive. At the board's speeds (minutes per answer, much slower with thinking or long context) none of these
 models is a practical day-to-day coding assistant; the best ones are usable offline for small functions, scripts
-and snippets. A harder run (Aider Polyglot: 225 exercises in six languages, two attempts with test feedback) is
-queued for the top two models.
+and snippets. A harder run (Aider Polyglot: 225 exercises in six languages, two attempts with test feedback) was
+started for Qwen3-30B-A3B and Qwen3-4B but produced no results (below).
 
 ![Coding](docs/figures/coding.svg)
 
@@ -696,6 +717,7 @@ Table 9. Coding results, 41 tasks per variant.
 | Qwen3-30B-A3B-Instruct-2507 (MoE, Q2_K) | llama.cpp CPU | 37 (90%) | **39** | 28 | 25 | 1 | 6.1 | 0 ⁴ | 36 |
 | Qwen3-4B-Thinking-2507, 8k | llama.cpp CPU | 36 (88%) | **37** | **36** | **34** | 0 | 4.4 | 0 | 1062 |
 | Gemma 4 E4B | App Lab (NPU) | 36 (88%) | **37** | 27 | 24 | 0 | 6.2 | 0 ⁵ | 48 |
+| Ternary-Bonsai-2.5-27B (Q2_0) | llama.cpp CPU | 36 (88%) | **38** | 32 | 30 | 0 | **7.2** | 0 | 462 |
 | Qwen3-4B-2507 | llama.cpp NPU | 35 (85%) | 35 | 18 | 17 | 0 | 6.8 | 1 | 27 |
 | Granite 4.2 3B, 8k | llama.cpp CPU | 34 (83%) | 34 | 29 | 30 | 1 | 6.3 | 0 | 203 |
 | DeepSeek-Coder-V2-Lite (MoE) | llama.cpp CPU | 34 (83%) | 32 of 39 ² | 11 | 13 | 0 | 4.6 | 2 | 43 |
@@ -710,15 +732,21 @@ Table 9. Coding results, 41 tasks per variant.
 
 "Confident and wrong" = its own asserts all pass but the hidden tests fail. Median time per task covers both
 variants. Resets on the NPU are driver freezes; on the CPU they are the watchdog firing on a reply that took too
-long, not freezes. ¹ The last 2 self-test tasks are still to run (the phase hit its time limit after the board
-froze, §5). ² Two self-test tasks hit the 420 s watchdog. ³ Early runs with a 15 min watchdog; the replies were
+long, not freezes. ¹ The last 2 self-test tasks (HumanEval/156 and /160) never ran: the phase hit its time limit
+after the board froze on 11-16 (§5). The rerun queued for them on 12-01 was OOM-killed while loading with
+`--load-mode mmap+mlock` and the runner sat failed until the phase's deadline had passed
+([board notes](docs/board-notes.md)). ² Two self-test tasks hit the 420 s watchdog, after the model's speed
+had dropped to about 1 t/s (explained under Table 10). ³ Early runs with a 15 min watchdog; the replies were
 just slow. ⁴ Killed once for running over the 13 GB memory cap (llama.cpp's prompt RAM cache, now off); not
 a freeze. ⁵ Its first attempts on Nov 15 failed to load (App Lab misconfiguration, below); the run on
 Nov 17 had no resets.
 
 - **gpt-oss-20b is the best coder on the board**, 39 of 41, on the CPU at about 8.5 t/s. It is a 21B MoE with
   3.6B active parameters, so it is fast for its size, but its 12 GB of weights leave little of the 15 GB RAM.
-  It froze the board once by running it out of memory (§5); it now runs with the weights locked in RAM.
+  It froze the board once by running it out of memory (§5). Locking the weights in RAM (`mmap+mlock`) did not
+  work either: the locked 11.8 GB plus about 3 GB of repacked CPU weights ran the board out of memory at load,
+  four times (once on 12-01, three times on 12-03). Its Python and Go/Rust/TypeScript rows were both produced
+  with plain mmap (the Go/Rust/TypeScript run with the prompt RAM cache off as well), so they are comparable.
 - **Qwen3-30B-A3B is the fast big model**: 37 of 41 in a median 36 s per task, 2.5 times faster than gpt-oss
   because only 3B of its 30B parameters are active per token. Its code passed the hidden tests on 39 of the
   self-test tasks, the best of any model, but it needs the 2-bit Q2_K quant to fit (10.4 GB).
@@ -728,6 +756,12 @@ Nov 17 had no resets.
   Granite 4.2 3B gains less (33 to 34).
 - **Coding-specific models don't win.** Qwen2.5-Coder-7B and DeepSeek-Coder-V2-Lite both reach 34, behind the
   general gpt-oss-20b and level with Granite 3B. Qwen2.5-Coder-7B froze the NPU 11 times, like its 3B sibling.
+- **Ternary-Bonsai-2.5-27B is accurate and far too slow.** On the CPU (VIDI, 12-06/07) it scores 36 of 41, level
+  with Gemma 4 E4B and Thinking 8k. Its self-test code passed the hidden tests 38 times (only Qwen3-30B did better),
+  it writes the most asserts (7.2 per task), 30 fully correct sets, and it is never confident and wrong. But this
+  llama.cpp build runs its ternary Q2_0 weights at 1.1 t/s generation and 1.3 t/s prompt reading, so a task takes a
+  median 462 s (343 hidden, 693 self-test) and the 82 tasks took 12.7 hours. 6 replies hit the reply limit. No
+  resets, no freezes.
 - **Every model writes code better than it writes tests.** Even Qwen3-4B, whose code passed 35 of 41, wrote a
   fully correct set of asserts for only 17: it gets expected values wrong when it has to work them out by hand.
   Some replies argue with themselves inside the test block ("wait, need to recheck") and break the syntax.
@@ -746,12 +780,17 @@ Nov 17 had no resets.
 where MultiPL-E has them), graded off the board by [`grade_multi.py`](bench/coding/grade_multi.py): every program
 is compiled and run in a throwaway container with no network. Go goes through `goimports` first; Rust and
 TypeScript are compiled as written. MultiPL-E has no reference solutions, so there is no "asserts correct" column.
-Reply limits are 1024 (hidden) and 1536 tokens (self-test). More models are queued (§6).
+Reply limits are 1024 (hidden) and 1536 tokens (self-test), 3072 / 4096 for gpt-oss and 8192 for the "8k" and
+"12k" runs.
 
 Table 10. Go, Rust and TypeScript results.
 
 | Model | Engine | Language | Hidden tests pass | Self-test: code passes hidden | Own test program passes | Compiles (hidden) | Confident and wrong | No code in reply | Median s/task |
 |---|---|---|---|---|---|---|---|---|---|
+| gpt-oss-20b (MXFP4) | llama.cpp CPU | Python (Table 9) | 39 of 41 (95%) | 35 of 39 | 31 | | 0 | | 91 |
+| gpt-oss-20b (MXFP4) | llama.cpp CPU | TypeScript | 33 of 39 (85%) | 36 | 16 | 35 | 0 | 5 | 106 |
+| gpt-oss-20b (MXFP4) | llama.cpp CPU | Go | 33 of 38 (87%) | 33 | 30 | 35 | 0 | 7 | 146 |
+| gpt-oss-20b (MXFP4) | llama.cpp CPU | Rust | 32 of 39 (82%) | 31 | 32 | 34 | 1 | 9 | 142 |
 | Gemma 4 E4B | App Lab (NPU) | Python (Table 9) | 36 of 41 (88%) | 37 | 27 | | 0 | | 48 |
 | Gemma 4 E4B | App Lab (NPU) | TypeScript | 33 of 39 (85%) | 33 | 21 | 36 | 2 | 4 | 49 |
 | Gemma 4 E4B | App Lab (NPU) | Go | 29 of 38 (76%) | 26 | 15 | 34 | 2 | 3 | 70 |
@@ -764,10 +803,22 @@ Table 10. Go, Rust and TypeScript results.
 | Qwen3-4B-2507 | llama.cpp NPU | TypeScript | 30 of 39 (77%) | 31 | 20 | 36 | 2 | 0 | 16 |
 | Qwen3-4B-2507 | llama.cpp NPU | Go | 30 of 38 (79%) | 30 | 20 | 38 | 1 | 1 | 43 |
 | Qwen3-4B-2507 | llama.cpp NPU | Rust | 27 of 39 (69%) | 27 | 10 | 34 | 1 | 0 | 32 |
+| Qwen2.5-Coder-7B | llama.cpp NPU | Python (Table 9) | 34 of 41 (83%) | 32 | 22 | | 0 | | 31 |
+| Qwen2.5-Coder-7B | llama.cpp NPU | TypeScript | 33 of 39 (85%) ⁶ | 30 | 22 | 37 | 1 | 0 | 18 |
+| Qwen2.5-Coder-7B | llama.cpp NPU | Go | 29 of 38 (76%) ⁶ | 26 | 16 | 36 | 1 | 0 | 45 |
+| Qwen2.5-Coder-7B | llama.cpp NPU | Rust | 24 of 39 (62%) ⁶ | 24 | 19 | 32 | 2 | 0 | 20 |
+| DeepSeek-Coder-V2-Lite (MoE) | llama.cpp CPU | Python (Table 9) | 34 of 41 (83%) | 32 of 39 | 11 | | 0 | | 43 |
+| DeepSeek-Coder-V2-Lite (MoE) | llama.cpp CPU | TypeScript | 32 of 39 (82%) ⁷ | 32 | 25 | 38 | 4 | 0 | 40 |
+| DeepSeek-Coder-V2-Lite (MoE) | llama.cpp CPU | Go | 25 of 38 (66%) ⁷ | 27 | 6 | 36 | 1 | 0 | 62 |
+| DeepSeek-Coder-V2-Lite (MoE) | llama.cpp CPU | Rust | 25 of 39 (64%) ⁷ | 25 | 17 | 36 | 1 | 1 | 50 |
 | Qwen3-4B-2507 | Genie | Python (Table 9) | 33 of 41 (80%) | 31 | 21 | | 1 | | 18 |
 | Qwen3-4B-2507 | Genie | TypeScript | 25 of 39 (64%) | 30 | 13 | 35 | 1 | 0 | 11 |
 | Qwen3-4B-2507 | Genie | Go | 20 of 38 (53%) | 20 | 14 | 33 | 2 | 4 | 32 |
 | Qwen3-4B-2507 | Genie | Rust | 17 of 39 (44%) | 18 | 3 | 26 | 0 | 0 | 15 |
+| FrogNano-4B | llama.cpp NPU | Python (Table 9) | 33 of 41 (80%) | 33 | 27 | | 3 | | 36 |
+| FrogNano-4B | llama.cpp NPU | TypeScript | 29 of 39 (74%) | 29 | 21 | 37 | 1 | 2 | 26 |
+| FrogNano-4B | llama.cpp NPU | Go | 26 of 38 (68%) | 25 | 6 | 33 | 0 | 6 | 49 |
+| FrogNano-4B | llama.cpp NPU | Rust | 22 of 39 (56%) | 23 | 23 | 32 | 3 | 2 | 32 |
 | LFM2-8B-A1B (MoE) | llama.cpp CPU | Python (Table 9) | 29 of 41 (71%) | 31 | 17 | | 1 | | 13 |
 | LFM2-8B-A1B (MoE) | llama.cpp CPU | TypeScript | 24 of 39 (62%) | 26 | 10 | 37 | 1 | 1 | 13 |
 | LFM2-8B-A1B (MoE) | llama.cpp CPU | Go | 19 of 38 (50%) | 16 | 10 | 30 | 1 | 0 | 17 |
@@ -786,6 +837,21 @@ Table 10. Go, Rust and TypeScript results.
 | Granite 4.2 3B | llama.cpp CPU | TypeScript | 27 of 39 (69%) | 23 | 21 | 29 | 2 | 21 | 218 |
 | Granite 4.2 3B | llama.cpp CPU | Go | 17 of 38 (45%) | 13 | 2 | 20 | 0 | 36 | 398 |
 | Granite 4.2 3B | llama.cpp CPU | Rust | 7 of 39 (18%) | 7 | 6 | 7 | 1 | 40 | 386 |
+| Granite 4.2 3B, 8k | llama.cpp CPU | Python (Table 9) | 34 of 41 (83%) | 34 | 29 | | 1 | | 203 |
+| Granite 4.2 3B, 8k | llama.cpp CPU | TypeScript ⁸ | 28 of 39 (72%) | 28 | 21 | 30 | 2 | 13 | 220 |
+| Granite 4.2 3B, 8k | llama.cpp CPU | Go | 22 of 38 (58%) | 20 | 2 | 26 | 0 | 13 | 616 |
+| Granite 4.2 3B, 8k | llama.cpp CPU | Rust | 9 of 39 (23%) | 11 | 8 | 9 | 1 | 25 | 599 |
+
+⁶ 16 of its 232 tasks froze the NPU and count as fails (4 in the hidden variant: 2 TypeScript, 1 Go, 1 Rust).
+⁷ 8 tasks hit the 420 s watchdog and count as fails (3 in the hidden variant, one per language); see below.
+⁸ Run on two other boards (§6 of [reproduce.md](docs/reproduce.md)): the hidden-test half on VIDI, the self-test
+half on VICI, merged before grading. Go and Rust ran on VENI. All three boards have the same kernel, firmware and
+llama.cpp build.
+
+![Coding by language](docs/figures/coding-languages.svg)
+
+*Figure 7. Hidden-test pass rate per language for every finished Go/Rust/TypeScript run, next to the same
+configuration's Python score (for Qwen3-4B-Thinking the Python bar is the 8k run, the other languages ran with 12k).*
 
 - **Gemma loses little in TypeScript and most in Rust**: 85% against 88% in Python, then 76% in Go and 69% in Rust,
   where 7 of 39 replies did not compile. Own test programs pass less often than in Python, mostly because they
@@ -804,7 +870,7 @@ Table 10. Go, Rust and TypeScript results.
 - **Qwen3-4B-Thinking with the shorter budget was stopped halfway.** It is the same setup that scored 15 of 41 in
   Python (Table 9). After 118 of 232 tasks in 22 hours (about 10 min each), 104 replies were empty: the model
   spent the whole budget thinking and never wrote code. Go and Rust are shown as they stood; TypeScript never
-  started. The run with the larger budget (36 of 41 in Python) goes next.
+  started. The run with the larger budget (36 of 41 in Python) ran next.
 - **Qwen3-4B-Thinking with the larger budget** finished all 232 tasks in 4.6 days. Almost every miss is a reply
   with no code at all, the model still thinking when the budget ran out: 57 of 232, most of them in Go and Rust.
   When it does answer it is rarely wrong: 28 of 29 compiled Go replies pass the hidden tests, 16 of 18 in Rust,
@@ -815,7 +881,47 @@ Table 10. Go, Rust and TypeScript results.
   each time. One Go task shows a 74 min latency that is really the clock jumping when NTP synced after a boot
   (the board has no RTC); medians are not affected.
 - Qwen2.5-Coder-3B (NPU) is left out: its run locked up the NPU about every 8 minutes and kept resetting the board,
-  so it was skipped.
+  so it was skipped after 15 Go tasks (11 passed, 4 froze). The partial log is in
+  [`results/coding/multi/`](results/coding/multi/qwen2.5-coder-3b.npu.jsonl).
+
+Runs added on 2026-11-29 to 12-04, split over three boards (VENI, VIDI, VICI):
+
+- **gpt-oss-20b is the best coder in every language**: 85% in TypeScript, 87% in Go and 82% in Rust, against 95% in
+  Python. It is the only model that holds above 80% in all four, and its Go and Rust own test programs pass 30 and
+  32 times, far more than any other model. It is also slow and wordy: a median 106 to 146 s per task at 8.5 t/s,
+  and 20 of 232 replies are empty because it spent the whole reply budget reasoning (the same happened on 4 of its
+  80 Python tasks). It ran with plain mmap and the prompt RAM cache off: 232 tasks in 11.8 hours, no freezes and
+  no resets.
+- **Its TypeScript own tests mostly fail to compile, not to pass.** 20 of the 22 failed self-test programs that had
+  code stop at `TS2395` (it re-declares or exports the function in its test block). Its code is fine: it passed the
+  hidden tests on 36 of those 39 self-test tasks.
+- **Qwen2.5-Coder-7B ties gpt-oss in TypeScript (85%)** and is the fastest of the new runs (18 to 45 s per task on
+  the NPU), but it drops to 62% in Rust and froze the NPU 16 times in 4.3 hours, about once every 15 tasks (its
+  Python run on VENI froze 11 times in 82). This run was on VIDI, so the freezes follow the model, not the board.
+- **DeepSeek-Coder-V2-Lite compiles almost everything** (38 of 39 TypeScript, 36 of 38 Go, 36 of 39 Rust), and is
+  close to Qwen2.5-Coder-7B (82 / 66 / 64%). Its 8 resets are not freezes: on the CPU its generation speed falls
+  from 12-13 t/s to about 1 t/s after 12 to 35 requests, the next reply runs past the 420 s watchdog, and the
+  reset brings the speed back. Its Python run on VENI shows the same pattern (2 resets). The cause was not found;
+  this phase, unlike the big MoE runs, still had llama.cpp's prompt RAM cache on.
+- **FrogNano-4B** (NPU, VICI) lands just behind Qwen3-4B on llama.cpp: 74 / 68 / 56% against 77 / 79 / 69%, at 26
+  to 49 s per task, with no freezes in 3 hours. Its Go own test programs pass only 6 times out of 38.
+- **Granite 4.2 3B with an 8k budget** leaves 51 replies without code instead of 97, and gains in every language:
+  TypeScript 69 to 72%, Go 45 to 58%, Rust 18 to 23%. Rust is still where it runs out of budget (25 of the 51).
+  The Go self-test tasks took a median 16 min. The first task's logged latency (35.6 h) is the board lying dead
+  after a hung reboot on 11-27 ([stability fixes §14](docs/stability-fixes.md)), not model time.
+- The grader cut gpt-oss's Rust replies short at first: gpt-oss puts ```` ``` ```` examples inside its Rust doc
+  comments, which ended the code block early in 21 replies and scored its Rust at 26 of 39 instead of 32. Fences
+  now count only at the start of a line. Of the other runs only one FrogNano TypeScript reply parses differently,
+  so the older rows in this table are unchanged.
+
+**Aider Polyglot: no results.** Qwen3-30B-A3B (CPU, VIDI, phases 46 and 48, 11-30 to 12-06) and Qwen3-4B (NPU,
+VICI, phase 47, 11-30 to 12-06) were served by the boards for Aider, which ran on a separate workstation
+([`bench/aider/`](bench/aider/)). The board side worked: the server logs show about 650 requests answered by the
+30B and about 25 by the 4B, whose phase also lost 31 hours to two failed NPU reloads ([board notes](docs/board-notes.md)).
+But the workstation's work directory (`~/.cache/veni-aider`, with every exercise result and chat log) was lost when that
+machine rebooted after an OS upgrade on 12-04 at 14:00 UTC, before the results were copied into the repo. From then
+on no driver was running: the 30B's 48-hour continuation (phase 48) received no requests at all. There is nothing to
+report, and no score is given for either model. The boards' phase logs are in [`results/aider/`](results/aider/).
 
 ## 5. Stability findings
 
@@ -831,6 +937,11 @@ configuration in [docs/stability-fixes.md](docs/stability-fixes.md).
   `HISTORY_EVICTION_THRESHOLD=100` (history eviction's facts pass crashes it). See [`engines/genie-compose.yaml`](engines/genie-compose.yaml).
 - The two late CPU reruns (Qwen3-4B 3.3 t/s, LFM2-8B 7.8 t/s) were slowed by something else on the CPU; the
   original CPU numbers stand.
+- Genie (Qwen3-4B) and App Lab (Gemma 4 E4B) each ran a 12-hour soak without a freeze, as did LFM2-8B-A1B on the
+  CPU (Table 8b).
+- The big CPU models are limited by RAM, not the NPU: gpt-oss-20b with its weights locked in RAM (`mmap+mlock`) ran
+  the 16 GB board out of memory at load four times, so it runs with plain mmap; DeepSeek-Coder-V2-Lite slows down to
+  about 1 t/s after a few dozen requests until it is restarted (§4.12).
 
 Not every NPU load failure was the driver: the random `fastrpc_mmap failed` errors at load time came from
 llama.cpp mapping memory in 512 MiB / 1 GiB chunks, and disappear with `GGML_HEXAGON_MBUF=256,256` (§4.10). The hard
@@ -849,8 +960,10 @@ log, watchdog configuration and recovery procedure are in [docs/board-notes.md](
   result matched the original run exactly, and throughput was within 2%. Qwen3-8B was rerun twice and wedged
   the NPU both times (on the first request, then mid-way through the tool tests), so it still has pass/fail
   results only; the second attempt's partial transcript is kept.
-- Everything ran on one board. Two upstream llama.cpp builds were tested (`7fe450e`, `d5bbcd1`); the newer one did
-  not change the 8B instability or generation speed (§4.6). The main tables (§4.1-4.5) ran with llama.cpp's default
+- The main suite and every soak ran on one board (VENI). From 2026-11-29 the remaining coding runs were split over
+  VENI and two more VENTUNO Qs set up the same way (VIDI, VICI; same kernel, firmware and llama.cpp build); each row
+  in `results/coding/` records its `host`. Two upstream llama.cpp builds were tested (`7fe450e`, `d5bbcd1`); the
+  newer one did not change the 8B instability or generation speed (§4.6). The main tables (§4.1-4.5) ran with llama.cpp's default
   NPU buffer chunks. MBUF 256 was retested on the models that had failed (§4.10) and on seven main picks (§4.11). Qwen3-8B as a server did not
   load even with MBUF 256 (4 slots, default micro-batch).
 - Arduino App Lab's runner failed to load user-installed Qwen3 GGUFs (`rpcmem_alloc failed`); the cause inside the
@@ -859,10 +972,13 @@ log, watchdog configuration and recovery procedure are in [docs/board-notes.md](
 - Not measured: Qwen3-VL-8B vision (NPU wedged in every attempt). Gemma 4 E4B fails on plain llama.cpp but runs
   through Arduino's App Lab container (§4.10); its vision path was not tested (the curated install has no mmproj).
 - The original early runs predate transcript capture; their pages show pass/fail only (see the `*.tr` reruns).
-- Queued, not yet run: Go/Rust/TypeScript coding for the other models (Table 10 has Gemma, Qwen3-30B-A3B,
-  Qwen3-4B on llama.cpp and Genie, LFM2-8B-A1B, LFM2.5-1.2B, Qwen3-4B-Thinking and Granite 4.2 3B so far).
+- Missing coding results: gpt-oss-20b's last 2 Python self-test tasks (HumanEval/156 and /160; the rerun
+  OOM'd at load), Go/Rust/TypeScript for Qwen2.5-Coder-3B (stopped after 15 tasks, it kept freezing the NPU) and
+  for Ternary-Bonsai-2.5-27B (only Python was queued). The short-budget Qwen3-4B-Thinking run in Go/Rust/TypeScript
+  was stopped halfway on purpose.
 - The coding test is HumanEval-sized and likely contaminated (§4.12). It ranks models but says little about real,
-  multi-file coding; Aider Polyglot is queued for Qwen3-30B-A3B and Qwen3-4B.
+  multi-file coding. The Aider Polyglot runs meant to cover that (Qwen3-30B-A3B and Qwen3-4B) produced no results:
+  the driver's work directory was lost on 12-04 (§4.12). They would have to be run again.
 - The Adreno 623 GPU (Mesa Turnip Vulkan) is still untested: the GPU items ran before llama.cpp's Vulkan build
   was installed on the board, so they failed without measuring anything and are left out of the tables.
 
@@ -876,7 +992,7 @@ The repo is split by test type. Code is under `bench/`, raw data under `results/
 | Test type | Code | Raw results |
 |---|---|---|
 | ⚡ Performance and server tests (speed, tools, JSON, quiz, long context) | [`bench/performance/`](bench/performance/): `suite.py`, `veni-bench.service` | [`results/performance/`](results/performance/): `results.jsonl` (one object per run), `transcripts/` (every request and reply), `queue.json`, `state.json`, `driver.log` |
-| 💻 Coding (Python, Go, Rust, TypeScript) | [`bench/coding/`](bench/coding/): `code_bench.py`, `grade_multi.py`, [how it works](bench/coding/README.md) | [`results/coding/`](results/coding/): one `.jsonl` per model with every reply |
+| 💻 Coding (Python, Go, Rust, TypeScript) | [`bench/coding/`](bench/coding/): `code_bench.py`, `grade_multi.py`, [how it works](bench/coding/README.md) | [`results/coding/`](results/coding/): one `.jsonl` per model with every reply (`multi/` for Go, Rust, TypeScript); [`results/aider/`](results/aider/): board-side logs of the Aider phases, which have no results |
 | 🔁 Stability (soaks; also schedules the coding runs) | [`bench/stability/`](bench/stability/): `soak.py`, `plan.json`, `veni-soak.service` | [`results/stability/`](results/stability/) |
 | 🔬 Probes (memory bandwidth, Genie prompt speed, two models at once, stall watcher) | [`bench/probes/`](bench/probes/) | [`results/probes/`](results/probes/) |
 

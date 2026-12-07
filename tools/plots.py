@@ -204,6 +204,8 @@ def soak():
 def coding():
     rows = []
     for f in sorted(os.listdir(os.path.join(ROOT, "results", "coding"))):
+        if not f.endswith(".jsonl"):   # multi/ holds the Go, Rust and TypeScript runs
+            continue
         R = [json.loads(l) for l in open(os.path.join(ROOT, "results", "coding", f))]
         c = [r for r in R if "variant" in r]
         s = [r for r in c if r["variant"] == "selftest"]
@@ -224,7 +226,36 @@ def coding():
     save(fig, "coding.svg")
 
 
+def coding_multi():
+    """Hidden-test pass rate per language, for every model with a finished Go/Rust/TypeScript run."""
+    langs = [("py", "Python"), ("ts", "TypeScript"), ("go", "Go"), ("rs", "Rust")]
+    d = os.path.join(ROOT, "results", "coding")
+    rows = []
+    for f in sorted(os.listdir(os.path.join(d, "multi"))):
+        M = [json.loads(l) for l in open(os.path.join(d, "multi", f))]
+        h = {l: [r for r in M if r.get("lang") == l and r.get("variant") == "hidden"] for l, _ in langs[1:]}
+        # partial runs (stopped early, or a model that kept freezing the NPU) are left out
+        if any(len(v) < 38 for v in h.values()):
+            continue
+        name = f[:-6]
+        py = os.path.join(d, f)   # the Python run of the same configuration, if there is one
+        h["py"] = [r for r in map(json.loads, open(py)) if r.get("variant") == "hidden"] if os.path.exists(py) else []
+        rows.append((name, {l: 100 * sum(bool(r.get("hidden")) for r in v) / len(v) for l, v in h.items() if v}))
+    rows.sort(key=lambda r: -sum(r[1].values()) / len(r[1]))
+    fig, ax = plt.subplots(figsize=(9, 1.2 + 0.55 * len(rows)))
+    colors = {"py": "#495057", "ts": "#1c7ed6", "go": "#2b8a3e", "rs": "#d9480f"}
+    w = 0.2
+    for j, (l, label) in enumerate(langs):
+        ax.barh([i + (j - 1.5) * w for i in range(len(rows))], [r[1].get(l, 0) for r in rows], height=w,
+                color=colors[l], label=label)
+    ax.set_yticks(range(len(rows)), [r[0] for r in rows])
+    ax.invert_yaxis()
+    ax.set(xlabel="Hidden tests passed (%)", xlim=(0, 100), title="Coding by language: same tasks, hidden tests")
+    ax.legend(loc="lower right", fontsize=8)
+    save(fig, "coding-languages.svg")
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    for f in (speed_vs_quality, npu_vs_cpu, tops, bandwidth, soak, coding):
+    for f in (speed_vs_quality, npu_vs_cpu, tops, bandwidth, soak, coding, coding_multi):
         f()

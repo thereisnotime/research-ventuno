@@ -242,6 +242,24 @@ Go goes through `goimports` first, so a missing or unused import (a compile erro
 model. MultiPL-E has no reference solutions, so these languages report hidden-test passes and whether the model's
 own tests pass, but not whether its tests are correct.
 
+**Collecting the results.** The soak writes one log per phase into `~/llm-bench/soak/`. In this repo they go to:
+
+| On the board | In the repo |
+|---|---|
+| `soak-code.<model>.jsonl` | `results/coding/<model>.jsonl` |
+| `soak-code.multi.<model>.jsonl` | `results/coding/multi/<model>.jsonl` |
+| `soak-<phase>.jsonl` (soak phases) | `results/stability/soak-<phase>.jsonl` |
+| `soak-serve.aider.<model>.jsonl` | `results/aider/serve.aider.<model>/board.jsonl` |
+
+A run split over boards (`.ts-hidden` / `.ts-selftest` phases) is concatenated into one file before grading, for
+example `cat VENI/soak-code.multi.X.jsonl VIDI/soak-code.multi.X.ts-hidden.jsonl VICI/soak-code.multi.X.ts-selftest.jsonl
+> results/coding/multi/X.jsonl`. The `server-*.log` files stay on the board. Then regenerate the figures with
+`python3 tools/plots.py`; the coding tables in the README are written by hand from the graded files.
+
+The Aider driver (`bench/aider/run_polyglot.sh`) keeps its work in `$AIDER_WORK` (default `~/.cache/veni-aider`)
+and copies results into the repo only at the end. Put `AIDER_WORK` on a disk that survives a reboot: ours was lost
+mid-run and with it both Aider runs (README §4.12).
+
 ## 7. Probes
 
 | Script | Measures | Run |
