@@ -718,7 +718,7 @@ Table 9. Coding results, 41 tasks per variant.
 
 | Model | Engine | Hidden tests pass | Self-test: code passes hidden | Own asserts all pass on own code | Asserts all correct on reference | Confident and wrong | Avg asserts | Resets | Median s/task |
 |---|---|---|---|---|---|---|---|---|---|
-| gpt-oss-20b (MXFP4) | llama.cpp CPU | **39 (95%)** | 35 of 39 ¹ | 31 | 26 | 0 | 6.9 | 0 | 91 |
+| gpt-oss-20b (MXFP4) | llama.cpp CPU | **39 (95%)** | 37 ¹ | 32 | 27 | 0 | 7.0 | 0 | 93 |
 | Qwen3-30B-A3B-Instruct-2507 (MoE, Q2_K) | llama.cpp CPU | 37 (90%) | **39** | 28 | 25 | 1 | 6.1 | 0 ⁴ | 36 |
 | Qwen3-4B-Thinking-2507, 8k | llama.cpp CPU | 36 (88%) | **37** | **36** | **34** | 0 | 4.4 | 0 | 1062 |
 | Gemma 4 E4B | App Lab (NPU) | 36 (88%) | **37** | 27 | 24 | 0 | 6.2 | 0 ⁵ | 48 |
@@ -737,10 +737,7 @@ Table 9. Coding results, 41 tasks per variant.
 
 "Confident and wrong" = its own asserts all pass but the hidden tests fail. Median time per task covers both
 variants. Resets on the NPU are driver freezes; on the CPU they are the watchdog firing on a reply that took too
-long, not freezes. ¹ The last 2 self-test tasks (HumanEval/156 and /160) never ran: the phase hit its time limit
-after the board froze on 11-16 (§5). The rerun queued for them on 12-01 was OOM-killed while loading with
-`--load-mode mmap+mlock` and the runner sat failed until the phase's deadline had passed
-([board notes](docs/board-notes.md)). ² Two self-test tasks hit the 420 s watchdog, after the model's speed
+long, not freezes. ¹ The last 2 self-test tasks (HumanEval/156 and /160) ran on 2026-12-07, three weeks after the rest: the phase hit its time limit after the board froze on 11-16 (§5), and the first rerun was OOM-killed loading with `--load-mode mmap+mlock` ([board notes](docs/board-notes.md)). The 12-07 run used plain mmap; both passed the hidden tests, and /160's own asserts were wrong. ² Two self-test tasks hit the 420 s watchdog, after the model's speed
 had dropped to about 1 t/s (explained under Table 10). ³ Early runs with a 15 min watchdog; the replies were
 just slow. ⁴ Killed once for running over the 13 GB memory cap (llama.cpp's prompt RAM cache, now off); not
 a freeze. ⁵ Its first attempts on Nov 15 failed to load (App Lab misconfiguration, below); the run on
@@ -792,7 +789,7 @@ Table 10. Go, Rust and TypeScript results.
 
 | Model | Engine | Language | Hidden tests pass | Self-test: code passes hidden | Own test program passes | Compiles (hidden) | Confident and wrong | No code in reply | Median s/task |
 |---|---|---|---|---|---|---|---|---|---|
-| gpt-oss-20b (MXFP4) | llama.cpp CPU | Python (Table 9) | 39 of 41 (95%) | 35 of 39 | 31 | | 0 | | 91 |
+| gpt-oss-20b (MXFP4) | llama.cpp CPU | Python (Table 9) | 39 of 41 (95%) | 37 | 32 | | 0 | | 93 |
 | gpt-oss-20b (MXFP4) | llama.cpp CPU | TypeScript | 33 of 39 (85%) | 36 | 16 | 35 | 0 | 5 | 106 |
 | gpt-oss-20b (MXFP4) | llama.cpp CPU | Go | 33 of 38 (87%) | 33 | 30 | 35 | 0 | 7 | 146 |
 | gpt-oss-20b (MXFP4) | llama.cpp CPU | Rust | 32 of 39 (82%) | 31 | 32 | 34 | 1 | 9 | 142 |
@@ -977,8 +974,7 @@ log, watchdog configuration and recovery procedure are in [docs/board-notes.md](
 - Not measured: Qwen3-VL-8B vision (NPU wedged in every attempt). Gemma 4 E4B fails on plain llama.cpp but runs
   through Arduino's App Lab container (§4.10); its vision path was not tested (the curated install has no mmproj).
 - The original early runs predate transcript capture; their pages show pass/fail only (see the `*.tr` reruns).
-- Missing coding results: gpt-oss-20b's last 2 Python self-test tasks (HumanEval/156 and /160; the rerun
-  OOM'd at load), Go/Rust/TypeScript for Qwen2.5-Coder-3B (stopped after 15 tasks, it kept freezing the NPU) and
+- Missing coding results: Go/Rust/TypeScript for Qwen2.5-Coder-3B (stopped after 15 tasks, it kept freezing the NPU) and
   for Ternary-Bonsai-2.5-27B (only Python was queued). The short-budget Qwen3-4B-Thinking run in Go/Rust/TypeScript
   was stopped halfway on purpose.
 - The coding test is HumanEval-sized and likely contaminated (§4.12). It ranks models but says little about real,

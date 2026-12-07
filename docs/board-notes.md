@@ -341,7 +341,7 @@ log has the reason: 11.8 GB of file pages locked plus about 3 GB of anonymous me
 `anon-rss:3117348kB, file-rss:11827456kB`. Both gpt-oss phases now load with plain mmap and `--cache-ram 0`, the
 same load mode as its 11-15/16 Python rows; the Go/Rust/TypeScript run then finished 232 tasks in 11.8 h without a
 problem. Phase 43 (the 2 missing Python tasks) had already passed its deadline while the runner sat failed, so those
-2 tasks were never run.
+2 tasks were never run. They were queued once more and ran on 2026-12-07 in 9 minutes (both pass the hidden tests).
 
 Aider results lost (2026-12-04): the Aider driver ran on a workstation, not on the boards, and kept its work
 directory in `~/.cache/veni-aider`. That machine rebooted into an OS upgrade on 12-04 at 14:00 UTC and the directory
