@@ -12,7 +12,8 @@ phase=${1:?phase name, e.g. serve.aider.qwen3-4b.npu}
 : "${VENI_HOST:?}" "${VENI_SSH:?}"
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)
-work=${AIDER_WORK:-$HOME/.cache/veni-aider}
+# Not under ~/.cache: the first runs lost everything there when the workstation rebooted (2026-12-04)
+work=${AIDER_WORK:-$HOME/.local/share/veni-aider}
 AIDER_REV=5dc9490 POLYGLOT_REV=7e0611e
 image=veni-aider-bench
 
@@ -42,6 +43,15 @@ run() {
         -e OPENAI_API_BASE="http://$VENI_HOST:8080/v1" -e OPENAI_API_KEY=none \
         "$image" python3 benchmark/benchmark.py "$@"
 }
+out="$repo/results/aider/$phase"
+# Copy what is there into the repo after every pass, not only at the end
+save() {
+    mkdir -p "$out"
+    run "$(basename "$dir")" --stats > "$out/stats.txt" 2>&1 || true
+    (cd "$dir" && find . -name .aider.results.json -o -name .aider.chat.history.md) | while read -r f; do
+        mkdir -p "$out/$(dirname "$f")"; cp "$dir/$f" "$out/$f"
+    done
+}
 # A board reset mid-run kills the request in flight; --cont picks up where the run stopped. Exercises that errored
 # out because the board was down are redone: their results file is deleted before the next pass.
 for pass in 1 2 3; do
@@ -55,15 +65,11 @@ for pass in 1 2 3; do
                  "$dir"/*/exercises/practice/*/.aider.chat.history.md 2>/dev/null | sed 's/\.aider\.chat\.history\.md$/.aider.results.json/' || true)
     total=$(ls "$dir"/*/exercises/practice/*/.aider.results.json 2>/dev/null | wc -l)
     echo "$(date -u +%FT%TZ) pass $pass: $total results, $(echo -n "$broken" | grep -c . || true) hit a connection error"
+    save
     [ "$total" -ge 225 ] && [ -z "$broken" ] && break
     [ -n "$broken" ] && rm -f $broken
 done
+save
 
-out="$repo/results/aider/$phase"
-mkdir -p "$out"
-run "$(basename "$dir")" --stats > "$out/stats.txt" 2>&1 || true
-(cd "$dir" && find . -name .aider.results.json -o -name .aider.chat.history.md) | while read -r f; do
-    mkdir -p "$out/$(dirname "$f")"; cp "$dir/$f" "$out/$f"
-done
 $VENI_SSH "touch /home/arduino/llm-bench/soak/serve-done-$phase"
 echo "$(date -u +%FT%TZ) done, results in $out"

@@ -753,5 +753,62 @@
   "ctx": 4096,
   "watchdog": 3600,
   "host": "VIDI"
+ },
+ {
+  "name": "serve.aider.qwen3-30b-a3b-2507.cpu.r2",
+  "kind": "serve",
+  "hours": 144,
+  "dev": "cpu",
+  "file": "Qwen_Qwen3-30B-A3B-Instruct-2507-Q2_K.gguf",
+  "url": "https://huggingface.co/bartowski/Qwen_Qwen3-30B-A3B-Instruct-2507-GGUF/resolve/main/Qwen_Qwen3-30B-A3B-Instruct-2507-Q2_K.gguf",
+  "llama": "/home/arduino/llama-npu-b12244",
+  "server_args": [
+   "-np",
+   "1",
+   "--load-mode",
+   "mmap+mlock",
+   "--cache-ram",
+   "0",
+   "-ctk",
+   "q8_0",
+   "-ctv",
+   "q8_0"
+  ],
+  "ctx": 12288,
+  "host": "VIDI"
+ },
+ {
+  "name": "serve.aider.qwen3-4b.npu.r2",
+  "kind": "serve",
+  "hours": 72,
+  "file": "Qwen_Qwen3-4B-Instruct-2507-Q4_0.gguf",
+  "url": "https://huggingface.co/bartowski/Qwen_Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen_Qwen3-4B-Instruct-2507-Q4_0.gguf",
+  "server_args": [
+   "-np",
+   "1"
+  ],
+  "ctx": 12288,
+  "host": "VICI"
+ },
+ {
+  "llama": "/home/arduino/llama-npu-b12244",
+  "server_args": [
+   "-np",
+   "1",
+   "--load-mode",
+   "mmap",
+   "--cache-ram",
+   "0"
+  ],
+  "dev": "cpu",
+  "kind": "code",
+  "hours": 6,
+  "name": "code.gpt-oss-20b.cpu",
+  "file": "gpt-oss-20b-MXFP4.gguf",
+  "url": "https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/resolve/main/gpt-oss-20b-MXFP4.gguf",
+  "thinking": true,
+  "ctx": 8192,
+  "watchdog": 1800,
+  "host": "VENI"
  }
 ]
