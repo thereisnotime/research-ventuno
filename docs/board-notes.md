@@ -233,7 +233,9 @@ file-backed. Fixes:
   server items), so the weights can't be evicted. This llama.cpp build no longer has `--mlock`; my
   first try with it made llama-server exit at load twice, and the runner skipped Qwen3-30B. Both
   models are queued again with the right flag, next to their multi-language runs so the file is reused.
-- `MemoryMax=13G` on `veni-soak` and `veni-bench`. A model plus KV cache that doesn't fit now gets
+  (Later reversed for gpt-oss-20b: with mlock it ran out of memory at load, so it loads with plain mmap
+  from 2026-12-03; see below and [stability fixes §16](stability-fixes.md).)
+- `MemoryMax=13G` on `veni-soak` and `veni-bench` (13.5G since 2026-12-03). A model plus KV cache that doesn't fit now gets
   OOM-killed inside the service and the phase fails cleanly, with ~2 GB always left for the OS.
 - Masked the pipewire, pipewire-pulse, wireplumber and filter-chain user units (`systemctl --global
   mask`); the board is headless and each ssh login was starting them.

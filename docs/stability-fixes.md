@@ -29,6 +29,8 @@ without someone pressing the power button. See [§5 of the README](../README.md#
 | 12 | Vision encoder fails to map on the NPU | Run the image encoder on CPU | Runner | ✅ |
 | 13 | Genie crashes or returns empty replies | Streaming only, one session per request, eviction off, real call ids | Genie, runner | ✅ |
 | 14 | CPU-to-CPU phase handoffs rebooted anyway, and one reboot hung the board for 36 h | Reap the old server (it was a zombie that `pgrep` still listed); kill a stuck CPU server only if it holds no FastRPC device; log a reason before every reboot | Runner | ✅ tested on the board, not yet through a real handoff |
+| 15 | apt's needrestart restarted the runner mid-phase; on the NPU the reload then failed and the phase was skipped | Exclude `veni-soak`/`veni-bench` from needrestart | apt config | ✅ no restarts since 12-03 |
+| 16 | gpt-oss-20b with `mmap+mlock` ran the 16 GB board out of memory at load | Load it with plain mmap and `--cache-ram 0`; runner `MemoryMax` raised from 13G to 13.5G | Runner, systemd | ✅ 232 tasks in 11.8 h, no OOM |
 
 ## 1. NPU firmware regression
 
@@ -212,6 +214,27 @@ prompt.
 - **Fix:** `live_servers()` reaps finished children and skips zombies. If a CPU server really ignores SIGTERM,
   it is SIGKILLed only when it holds no `/dev/fastrpc-*` device (fix 7 still applies to anything on the NPU).
   Every reboot now logs `{"event": "reboot", "reason": ...}` first, so the next one can be explained.
+
+## 15. apt restarting the runners
+
+- **Symptom:** on VICI (12-01, 12-02) and VIDI (12-03) the runner restarted mid-phase around 06:20-06:50. On VICI
+  that killed the NPU llama-server of the Aider Qwen3-4B phase; the reload failed twice with `fastrpc_mmap failed`
+  (9 GB still pinned) and the phase was skipped with 6 of 225 exercises done.
+- **Cause:** unattended-upgrades runs needrestart, which restarts services that use updated libraries.
+- **Fix:** [`tools/board/needrestart-veni.conf`](../tools/board/needrestart-veni.conf) in
+  `/etc/needrestart/conf.d/` blacklists `veni-soak.service` and `veni-bench.service`. Installed on all three boards.
+
+## 16. gpt-oss-20b out of memory at load
+
+- **Symptom:** the runner was OOM-killed loading gpt-oss-20b (12-01, then three times in 7 minutes on 12-03, once
+  as a whole-board OOM). With `Restart=no` it sat failed for 2.5 days the first time.
+- **Cause:** `--load-mode mmap+mlock` locks 11.8 GB of file pages, and the CPU-repacked weights add about 3 GB of
+  anonymous memory (`anon-rss:3117348kB, file-rss:11827456kB`). That is more than the old `MemoryMax=13G` and,
+  together with the OS, more than the 16 GB board.
+- **Fix:** gpt-oss phases load with plain mmap and `--cache-ram 0` (as its 11-15/16 Python rows did), and the
+  runner's `MemoryMax` is 13.5G (the OS uses about 0.5 GB). The Go/Rust/TypeScript phase then ran 232 tasks in
+  11.8 h without a problem. Plain mmap livelocked the board on 11-16 under other load, so keep nothing else
+  running beside it.
 
 ## What did not help
 

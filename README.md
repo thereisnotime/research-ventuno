@@ -13,9 +13,12 @@ CPU, and Qualcomm's Genie runtime. Each was measured for throughput (prompt proc
 tool-calling accuracy (7 cases), structured JSON output, a 12-question reasoning quiz, long-context retrieval and,
 where supported, image understanding (4 synthetic images). The best overall result was Qwen3-4B-Instruct-2507 on
 the NPU (7/7 tools, 12/12 quiz, 12.6 tokens/s); the fastest usable model was LFM2.5-1.2B (29 tokens/s generation,
-1264 tokens/s prompt processing). The NPU path was not stable: driver-level wedges occurred at random across model
-sizes and in two cases froze the whole board, which is documented together with the mitigations used to finish the
-run unattended. Against the advertised "up to 40 dense TOPS" for LLMs, prompt processing with llama.cpp reached about
+1264 tokens/s prompt processing). llama.cpp's NPU path was not stable: driver-level wedges occurred at random across
+model sizes and in two cases froze the whole board, which is documented together with the mitigations used to finish
+the run unattended. In 12-hour soaks Qualcomm's Genie (Qwen3-4B, 16.7 tokens/s) and Arduino's App Lab runner (Gemma 4
+E4B) did not freeze, where llama.cpp on the NPU froze twice, so those two and LFM2-8B-A1B on the CPU are the
+always-on picks. A coding test (41 HumanEval tasks in Python, plus Go, Rust and TypeScript) put gpt-oss-20b on the CPU
+first in every language (95% Python, 82-87% in the others) at about 8.5 tokens/s. Against the advertised "up to 40 dense TOPS" for LLMs, prompt processing with llama.cpp reached about
 3.5 TOPS (9%) on two different models, with the NPU's matrix engine carrying all of it; Qualcomm's own runtime
 reached about 8.3 TOPS (21%) at the same 512-token prompt, and about 10-11 TOPS on longer prompts once its fixed per-request cost is excluded. Generation is limited by memory: the board delivers about 28-30 GB/s, and the NPU
 already generates at that limit, so the CPU nearly matches it. Many "out of NPU memory" failures turned out to be llama.cpp's default buffer
@@ -155,13 +158,13 @@ Table 1. Each model's run with the highest tools+quiz score (wedged or crashed r
 
 | Use case | Configuration | Evidence |
 |---|---|---|
-| 🏆 General assistant (tools + reasoning) | Qwen3-4B-Instruct-2507, llama.cpp, NPU | 7/7 tools, 12/12 quiz, 12.6 t/s, 6.3 GB |
-| 🚀 Same model, higher throughput | Qwen3-4B-Instruct-2507, Genie | 16.5 t/s, 6/7 tools, 10/12 quiz; no JSON-schema support |
+| 🏆 General assistant (tools + reasoning), attended | Qwen3-4B-Instruct-2507, llama.cpp, NPU | 7/7 tools, 12/12 quiz, 12.6 t/s, 6.3 GB; froze the NPU twice in a 12 h soak, so not for unattended 24/7 (Table 8b) |
+| 🔁 Always-on assistant (24/7) | Qwen3-4B-Instruct-2507, Genie | 16.7 t/s, 0 freezes and 307/307 tool calls in a 12 h soak (Table 8b); 6/7 tools, 10/12 quiz in the suite; no JSON-schema support, so use LFM2-8B-A1B CPU or Gemma 4 E4B App Lab (also 0 freezes) where you need it |
 | ⚡ Lowest latency | LFM2.5-1.2B, llama.cpp, NPU | 29 t/s, 1264 t/s prefill, 6/7 tools, 2.5 GB |
-| 🛡️ No NPU (stability first) | LFM2-8B-A1B, llama.cpp, CPU | 24.5 t/s, 6/7 tools, no NPU involvement |
+| 🛡️ No NPU (stability first) | LFM2-8B-A1B, llama.cpp, CPU | 24.0 t/s over a 12 h soak with 0 freezes and 504/504 tool calls, 6/7 tools, no NPU involvement |
 | 👁️ Vision, speed | Qwen3.5-4B, NPU + CPU image encoder | 3/4 images, 3.9 s/image, 7/7 tools |
 | 👁️ Vision, quality | Ministral 3 8B, NPU + CPU image encoder | 3/4 images, 14.3 s/image, 7/7 tools, 11/12 quiz |
-| 🏅 Vendor-supported path | Gemma 4 E4B via Arduino App Lab | 7/7 tools, 11/12 quiz, 9.8 t/s, 359 t/s prefill; fails on plain llama.cpp |
+| 🏅 Vendor-supported path | Gemma 4 E4B via Arduino App Lab | 7/7 tools, 11/12 quiz, 9.8 t/s, 359 t/s prefill, 0 freezes in a 12 h soak; fails on plain llama.cpp |
 | 💻 Coding | gpt-oss-20b (MXFP4), llama.cpp, CPU | 39/41 HumanEval subset (95%), 91 s/task, needs 12 GB; 85 / 87 / 82% in TypeScript / Go / Rust, best in each; close second: Qwen3-30B-A3B CPU 37/41 at 36 s/task; best on the NPU: Gemma 4 E4B via App Lab 36/41 at 48 s/task; fastest good: Qwen3-4B-2507 NPU 35/41 at 27 s/task; §4.12 |
 | 🧠 Best answers, no NPU | Qwen3-30B-A3B-Instruct-2507 (Q2_K), llama.cpp, CPU | 7/7 tools, 12/12 quiz, 10 t/s, but 13 t/s prefill (a 1.7k-token prompt takes 2 min) and 12 GB |
 | 🎯 Vision, accuracy | Gemma 3 4B | 4/4 images, but 27.7 s/image and 1/7 tools |
@@ -171,7 +174,9 @@ Table 1. Each model's run with the highest tools+quiz score (wedged or crashed r
 
 Not recommended on this board: dense 8-9B models (slower without accuracy gains over the 4B models), Granite 4
 H Tiny (froze the board), OLMoE-1B-7B and Phi-mini-MoE (fast but 1/7 tool calls), Genie Qwen3-VL-8B (hangs on a
-~1.7k-token prompt).
+~1.7k-token prompt), Qwen2.5-Coder-7B and -3B on the NPU (the 7B froze it 16 times in 4.3 h of coding, the 3B
+about every 8 minutes; §4.12), and DeepSeek-Coder-V2-Lite as a long-running server (on the CPU it slows to about
+1 t/s after 12 to 35 requests until restarted; §4.12).
 
 **Models added in November** (build `d5bbcd1`, all with `GGML_HEXAGON_MBUF=256,256`):
 
