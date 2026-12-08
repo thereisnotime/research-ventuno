@@ -290,6 +290,8 @@ while True:
                     else "load timeout")
     time.sleep(2)
 log({"event": "up", "load_s": round(time.time() - t0, 1), "pinned_mb": pinned_mb()})
+if state.pop("load_fails", None):   # two failures in a row skip a phase, not two in its lifetime
+    save_state()
 
 if P.get("kind") == "code":
     # Coding test instead of a soak: every task once, then on to the next phase. A task that hangs the board is
@@ -327,8 +329,13 @@ if P.get("kind") == "serve":
     # Model server for a benchmark driven from another machine (Aider Polyglot, bench/aider/). The driver writes
     # the done flag when it has finished; the deadline is the cap. A dead or unresponsive server resets the board
     # and the phase resumes after the reboot; the driver retries the exercise it was on.
+    # /health is not enough: a wedged NPU (dspqueue timeouts, VICI 2026-12-07) kept answering it for 25 h while the
+    # request in the slot never moved. So /slots is polled too: time spent busy without a prompt token processed or
+    # a token decoded adds up, any progress clears it, and "stall" seconds of it (default 600) reset the board. The
+    # driver retries a timed-out request as a new task, so a new task counts as progress only once it has processed
+    # something. Idle time neither adds nor clears.
     DONE = f"{HOME}/serve-done-{P['name']}"
-    bad = 0
+    bad, stalled, last, slots_ok = 0, 0, None, True
     while time.time() < state["deadline"] and not os.path.exists(DONE):
         time.sleep(30)
         if srv is not None and srv.poll() is not None:
@@ -340,6 +347,25 @@ if P.get("kind") == "serve":
             bad += 1
             if bad >= 10:
                 reset(f"serve: /health failing for 5 min ({e})")
+        if not slots_ok:
+            continue
+        try:
+            s = json.load(urllib.request.urlopen(f"http://127.0.0.1:{port}/slots", timeout=20))[0]
+        except urllib.error.HTTPError as e:
+            slots_ok = e.code not in (404, 501)   # /slots disabled or not served by this engine: health only
+            continue
+        except Exception:
+            s = None   # /slots waits on the server's task loop, so a timeout here means it is stuck too
+        if s is not None and not s.get("is_processing"):
+            continue
+        cur = None if s is None else (s.get("id_task"), s.get("n_prompt_tokens_processed", 0)
+                                      + sum(t.get("n_decoded", 0) for t in s.get("next_token", [])))
+        moved = cur is not None and (cur[1] > last[1] if last is not None and cur[0] == last[0] else cur[1] > 0)
+        if cur is not None:
+            last = cur
+        stalled = 0 if moved else stalled + 30
+        if stalled >= P.get("stall", 600):
+            reset(f"serve: no prompt or decode progress for {stalled} s (slot {cur})")
     log({"event": "serve finished", "driver_done": os.path.exists(DONE)})
     state["deadline"] = 0; save_state()
     os.execv("/usr/bin/python3", ["python3", __file__])

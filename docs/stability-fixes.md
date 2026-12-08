@@ -31,6 +31,7 @@ without someone pressing the power button. See [§5 of the README](../README.md#
 | 14 | CPU-to-CPU phase handoffs rebooted anyway, and one reboot hung the board for 36 h | Reap the old server (it was a zombie that `pgrep` still listed); kill a stuck CPU server only if it holds no FastRPC device; log a reason before every reboot | Runner | ✅ tested on the board, not yet through a real handoff |
 | 15 | apt's needrestart restarted the runner mid-phase; on the NPU the reload then failed and the phase was skipped | Exclude `veni-soak`/`veni-bench` from needrestart | apt config | ✅ no restarts since 12-03 |
 | 16 | gpt-oss-20b with `mmap+mlock` ran the 16 GB board out of memory at load | Load it with plain mmap and `--cache-ram 0`; runner `MemoryMax` raised from 13G to 13.5G | Runner, systemd | ✅ 232 tasks in 11.8 h, no OOM |
+| 17 | An NPU wedge during an Aider serve phase went unnoticed for 25 h because `/health` kept answering | Serve phases also poll `/slots` and reset the board after 10 min busy with no prompt or decode progress | Runner | ✅ deployed 12-08, no wedge since to trigger it |
 
 ## 1. NPU firmware regression
 
@@ -235,6 +236,21 @@ prompt.
   runner's `MemoryMax` is 13.5G (the OS uses about 0.5 GB). The Go/Rust/TypeScript phase then ran 232 tasks in
   11.8 h without a problem. Plain mmap livelocked the board on 11-16 under other load, so keep nothing else
   running beside it.
+
+## 17. Wedges in serve phases
+
+- **Symptom:** on 12-07 at about 20:25 UTC, during the Aider rerun of Qwen3-4B on VICI's NPU, llama-server started
+  logging `dspqueue_cpu.c:1864::error: 0xc ... wait_signal_locked(...)` about once a second. No reply came back
+  for 25 h, and the driver's requests each timed out after about 3 h. The board was idle (load 0.05) and 6 of 225
+  exercises were done.
+- **Cause:** a serve phase only checked that llama-server was alive and that `/health` answered. Both stayed true
+  through the wedge. Code and soak phases were already covered by a per-request watchdog.
+- **Fix:** the serve loop also polls `/slots` every 30 s. Time spent busy without a prompt token processed or a
+  token decoded adds up. Any progress clears it, and so does a new task that has processed something, since the
+  driver retries a timed-out request as a new task. After 600 s (`"stall"` in the phase) the board is reset like
+  any other wedge, and the driver redoes the exercise. A `/slots` timeout counts as no progress. The count only
+  moves once a whole prompt batch is done: the 30B on CPU took about 80 s for a 2,350-token prompt, so 600 s
+  leaves a wide margin.
 
 ## What did not help
 
