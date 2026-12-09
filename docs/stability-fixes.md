@@ -251,6 +251,16 @@ prompt.
   any other wedge, and the driver redoes the exercise. A `/slots` timeout counts as no progress. The count only
   moves once a whole prompt batch is done: the 30B on CPU took about 80 s for a 2,350-token prompt, so 600 s
   leaves a wide margin.
+- **Follow-ups on 12-09:**
+  - The fixed 600 s limit was too short for long prompts on the CPU. A 2048-token batch at 6k+ context took over
+    600 s, so VIDI was reset every hour on the same 10k-token prompt, 11 times overnight. The limit is now 3x the
+    longest gap between progress updates seen so far, and never below 600 s.
+  - On VICI the watchdog caught real NPU wedges (dspqueue errors again) at 23:42, 01:15 and 02:18. After the last
+    reset the model failed to load, and the runner's own reboot then hung the board until it was power-cycled by hand.
+  - The Aider driver had two bugs that ended the 4B phase early. Stopping its unit left the container running, so
+    the next start failed on the container name. It then exited 0 and wrote `serve-done` anyway. The driver now
+    removes its container on exit and before every run, and only writes `serve-done` when all 225 results are
+    in with no connection errors.
 
 ## What did not help
 

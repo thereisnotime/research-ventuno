@@ -36,8 +36,14 @@ serving() {
 until serving; do sleep 120; done
 echo "$(date -u +%FT%TZ) board is serving $phase"
 
+name="veni-aider-${phase//./-}"
+# Stopping the unit only kills the podman client: the container would keep running (and sleeping through aider's
+# backoff), and the next start would then fail on the name. Remove it on exit and before each run.
+trap 'podman rm -f "$name" >/dev/null 2>&1' EXIT
+trap 'exit 143' TERM INT
 run() {
-    podman run --rm --name "veni-aider-${phase//./-}" --memory=12g \
+    podman rm -f "$name" >/dev/null 2>&1 || true
+    podman run --rm --name "$name" --memory=12g \
         -v "$work/aider:/aider" -v "$work/bench:/benchmarks" -v "$here/model-settings.yml:/settings.yml:ro" \
         -e AIDER_DOCKER=1 -e AIDER_BENCHMARK_DIR=/benchmarks \
         -e OPENAI_API_BASE="http://$VENI_HOST:8080/v1" -e OPENAI_API_KEY=none \
@@ -71,5 +77,10 @@ for pass in 1 2 3; do
 done
 save
 
+# Only a complete run ends the board's phase. Anything else exits non-zero so the unit restarts and carries on
+# (12-09: a failed podman run looked like a finished one and the phase was ended with 11 of 225 done).
+if [ "$total" -lt 225 ] || [ -n "$broken" ]; then
+    echo "$(date -u +%FT%TZ) incomplete after 3 passes ($total results), not ending the phase"; exit 1
+fi
 $VENI_SSH "touch /home/arduino/llm-bench/soak/serve-done-$phase"
 echo "$(date -u +%FT%TZ) done, results in $out"
