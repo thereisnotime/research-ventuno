@@ -185,6 +185,11 @@ about every 8 minutes; §4.12), and DeepSeek-Coder-V2-Lite as a long-running ser
   367 t/s prefill, about 20% slower than Qwen3-4B.
 - **Qwen3-30B-A3B-Instruct-2507** at Q2_K is the only model that runs 7/7 and 12/12 on the CPU alone, at 10 t/s.
   Prompt reading is its weak spot: 13 t/s, so the 1.7k-token prompt took 132 s before the first token.
+- **Qwen4-35B-A3B** (released 2026-12-04) also scores 7/7 and 12/12, at about half Qwen3-30B-A3B's speed: 5.2 t/s
+  and 7.9 t/s prompt reading, so the 1.7k-token prompt took 222 s. It needs llama.cpp `882eca0e0` (b13101), and
+  its 21.8 GB n-gram table (Q8_0) doesn't fit the eMMC next to the 13.4 GB model (ISTA-DASLab GSQ-RCO IQ2_S), so
+  the table was read over NFS from the NAS. Peak RAM was only 3.4 GB because both files are mmapped. Neither its
+  coding test nor a soak has run; an attended run, not a recommendation.
 - **gpt-oss-20b** on the CPU: 9.2 t/s, 6/7 tools, 12/12 quiz, but it missed the needle and read prompts at
   13 t/s. It needs 12.5 GB at peak, so nothing else fits beside it. In llama-bench it does 8.2 t/s generation
   and 18 t/s prompt reading at depth 0; Qwen3-30B-A3B does 10.5 and 15 t/s (6.1 and 11 t/s at depth 2048).
