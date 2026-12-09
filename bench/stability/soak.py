@@ -253,6 +253,13 @@ if engine == "llama":
             state = {"phase": state["phase"] + 1}
             save_state(); os.execv("/usr/bin/python3", ["python3", __file__])
         os.rename(model + ".part", model)
+    # Files the model needs beside it but that don't fit the eMMC (Qwen4's 22 GB n-gram table, the GGUF's split
+    # part 2) are symlinks to the NAS's read-only NFS share. The cleanup above deletes them, so recreate them each time
+    for name, target in P.get("links", []):
+        if os.path.realpath(f"{MODELS}/{name}") != target:
+            if os.path.lexists(f"{MODELS}/{name}"):
+                os.remove(f"{MODELS}/{name}")
+            os.symlink(target, f"{MODELS}/{name}")
     llama = P.get("llama", "/home/arduino/llama-npu")
     env = dict(os.environ, LD_LIBRARY_PATH=f"{llama}/lib", ADSP_LIBRARY_PATH=f"{llama}/lib",
                GGML_HEXAGON_DEVICES="4", GGML_HEXAGON_MBUF="256,256", **P.get("env", {}))

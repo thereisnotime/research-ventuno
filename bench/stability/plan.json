@@ -810,5 +810,79 @@
   "ctx": 8192,
   "watchdog": 1800,
   "host": "VENI"
+ },
+ {
+  "dev": "cpu",
+  "file": "Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf",
+  "url": "file:///mnt/research/qwen4/Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf",
+  "links": [
+   [
+    "Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00002-of-00002.gguf",
+    "/mnt/research/qwen4/Qwen4-35B-A3B-ngram-Q8_0.gguf"
+   ]
+  ],
+  "llama": "/home/arduino/llama-cpu-b13101",
+  "server_args": [
+   "-np",
+   "1",
+   "--cache-ram",
+   "0"
+  ],
+  "host": "VENI",
+  "name": "code.qwen4-35b-a3b.cpu",
+  "kind": "code",
+  "hours": 24,
+  "ctx": 8192,
+  "watchdog": 1800
+ },
+ {
+  "dev": "cpu",
+  "file": "Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf",
+  "url": "file:///mnt/research/qwen4/Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf",
+  "links": [
+   [
+    "Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00002-of-00002.gguf",
+    "/mnt/research/qwen4/Qwen4-35B-A3B-ngram-Q8_0.gguf"
+   ]
+  ],
+  "llama": "/home/arduino/llama-cpu-b13101",
+  "server_args": [
+   "-np",
+   "1",
+   "--cache-ram",
+   "0"
+  ],
+  "host": "VENI",
+  "name": "qwen4-35b-a3b.cpu",
+  "hours": 12
+ },
+ {
+  "dev": "cpu",
+  "file": "Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf",
+  "url": "file:///mnt/research/qwen4/Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf",
+  "links": [
+   [
+    "Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00002-of-00002.gguf",
+    "/mnt/research/qwen4/Qwen4-35B-A3B-ngram-Q8_0.gguf"
+   ]
+  ],
+  "llama": "/home/arduino/llama-cpu-b13101",
+  "server_args": [
+   "-np",
+   "1",
+   "--cache-ram",
+   "0"
+  ],
+  "host": "VENI",
+  "name": "code.multi.qwen4-35b-a3b.cpu",
+  "kind": "code",
+  "hours": 72,
+  "ctx": 8192,
+  "watchdog": 1800,
+  "langs": [
+   "go",
+   "rs",
+   "ts"
+  ]
  }
 ]
