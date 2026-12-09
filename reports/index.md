@@ -150,3 +150,4 @@
 | [qwen3-30b-a3b-2507.cpu.llamabench.retry](qwen3-30b-a3b-2507.cpu.llamabench.retry.md) | llamabench | qwen3-30b-a3b-2507 | llama | `d5bbcd1` | cpu | [E5](environments.md#e5) | ✅ |
 | [granite-4.2-3b.npu.server.new.retry](granite-4.2-3b.npu.server.new.retry.md) | server | granite-4.2-3b | llama | `d5bbcd1` | npu | [E5](environments.md#e5) | ✅ |
 | [gpt-oss-20b.cpu.llamabench.retry.d0](gpt-oss-20b.cpu.llamabench.retry.d0.md) | llamabench | gpt-oss-20b | llama | `d5bbcd1` | cpu | [E5](environments.md#e5) | ✅ |
+| [qwen4-35b-a3b.cpu.server](qwen4-35b-a3b.cpu.server.md) | server | qwen4-35b-a3b | llama | `882eca0e0` | cpu | [E7](environments.md#e7) | ✅ |

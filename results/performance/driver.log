@@ -593,3 +593,9 @@
 18:34:17 end gpt-oss-20b.cpu.llamabench.retry.d0 ok=True 
 18:34:17 delete gpt-oss-20b-MXFP4.gguf
 18:34:18 queue finished
+03:59:13 queue finished
+17:55:52 start qwen4-35b-a3b.cpu.server (pinned 0 MB)
+18:09:34 end qwen4-35b-a3b.cpu.server ok=True 
+18:09:34 delete Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf
+18:09:36 delete Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00002-of-00002.gguf
+18:09:36 queue finished

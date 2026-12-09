@@ -61,7 +61,7 @@ CDSP_FW = {"9ef6c8dc39d866a1": "dragonwing 20260612 (restored)"}
 # Runs recorded before the suite saved its environment get one inferred from the package and boot history
 FW_UPGRADE = "2026-11-09 17:14"      # linux-firmware 0ubuntu2.27 -> 0ubuntu3.1
 WDT_PARAM = "2026-11-09 11:44"       # watchdog.stop_on_reboot=0 added to the kernel cmdline
-LLAMA_BUILDS = {"llama-npu": "7fe450e", "llama-npu-b12244": "d5bbcd1"}   # install dir -> commit
+LLAMA_BUILDS = {"llama-npu": "7fe450e", "llama-npu-b12244": "d5bbcd1", "llama-cpu-b13101": "882eca0e0"}   # install dir -> commit
 ENV_FIELDS = [("kernel", "Kernel"), ("cmdline_extra", "Extra kernel args"), ("cdsp_fw", "NPU firmware (cdsp0.mbn)"),
               ("linux-firmware", "linux-firmware"), ("qcom-fastrpc1", "qcom-fastrpc1 (libcdsprpc)"),
               ("engine", "Engine"), ("engine_build", "Engine build")]
@@ -460,7 +460,8 @@ def env_page():
 
 def compare_table(R):
     """Same model and device on both llama.cpp builds: best server run and best llama-bench run per build."""
-    builds = sorted({build_of(r) for r in R.values() if r.get("engine") == "llama"}, key=lambda b: b != "7fe450e")
+    # §4.6 compares the two builds tested side by side; later one-off builds (b13101 for Qwen4) are not part of it
+    builds = [b for b in ("7fe450e", "d5bbcd1") if any(build_of(r) == b for r in R.values() if r.get("engine") == "llama")]
     if len(builds) < 2:
         return "| Model | Device | Metric | Old | New | Change |\n|---|---|---|---:|---:|---:|"
     old, new = builds[0], builds[1]

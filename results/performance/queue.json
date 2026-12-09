@@ -2800,5 +2800,28 @@
   },
   "depths": "0",
   "fresh": true
+ },
+ {
+  "id": "qwen4-35b-a3b.cpu.server",
+  "engine": "llama",
+  "model": "qwen4-35b-a3b",
+  "files": [
+   [
+    "Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf",
+    "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/main/Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf"
+   ],
+   [
+    "Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00002-of-00002.gguf",
+    "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/main/ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf"
+   ]
+  ],
+  "dev": "cpu",
+  "kind": "server",
+  "llama": "/home/arduino/llama-cpu-b13101",
+  "server_args": [
+   "--cache-ram",
+   "0"
+  ],
+  "note": "n-gram table (part 2) is a symlink to NAS01 NFS /tank/research; plain mmap"
  }
 ]

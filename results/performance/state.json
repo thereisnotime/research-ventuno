@@ -175,7 +175,8 @@
   "granite-4.2-3b.npu.server.new.retry": "ok",
   "lfm2.5-1.2b.gpu.llamabench.d0": "failed",
   "qwen3-4b-2507.gpu.llamabench.d0": "failed",
-  "gpt-oss-20b.cpu.llamabench.retry.d0": "ok"
+  "gpt-oss-20b.cpu.llamabench.retry.d0": "ok",
+  "qwen4-35b-a3b.cpu.server": "ok"
  },
  "reboots": 0
 }
