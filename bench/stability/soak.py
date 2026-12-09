@@ -331,11 +331,14 @@ if P.get("kind") == "serve":
     # and the phase resumes after the reboot; the driver retries the exercise it was on.
     # /health is not enough: a wedged NPU (dspqueue timeouts, VICI 2026-12-07) kept answering it for 25 h while the
     # request in the slot never moved. So /slots is polled too: time spent busy without a prompt token processed or
-    # a token decoded adds up, any progress clears it, and "stall" seconds of it (default 600) reset the board. The
-    # driver retries a timed-out request as a new task, so a new task counts as progress only once it has processed
-    # something. Idle time neither adds nor clears.
+    # a token decoded adds up, any progress clears it, and the board is reset once it passes "stall" seconds (default
+    # 600) or 3x the longest gap between two progress updates seen so far, whichever is longer. The count only moves
+    # per prompt batch, and on the CPU a 2048-token batch at 6k+ context takes over 600 s (30B, 12-09: 205, 360,
+    # 510, 660+ s), so a fixed limit reset VIDI every hour on the same long prompt. The driver retries a timed-out
+    # request as a new task, so a new task counts as progress only once it has processed something. Idle time
+    # neither adds nor clears.
     DONE = f"{HOME}/serve-done-{P['name']}"
-    bad, stalled, last, slots_ok = 0, 0, None, True
+    bad, stalled, gap, last, slots_ok = 0, 0, 0, None, True
     while time.time() < state["deadline"] and not os.path.exists(DONE):
         time.sleep(30)
         if srv is not None and srv.poll() is not None:
@@ -363,8 +366,11 @@ if P.get("kind") == "serve":
         moved = cur is not None and (cur[1] > last[1] if last is not None and cur[0] == last[0] else cur[1] > 0)
         if cur is not None:
             last = cur
-        stalled = 0 if moved else stalled + 30
-        if stalled >= P.get("stall", 600):
+        if moved:
+            gap, stalled = max(gap, stalled + 30), 0
+        else:
+            stalled += 30
+        if stalled >= max(P.get("stall", 600), 3 * gap):
             reset(f"serve: no prompt or decode progress for {stalled} s (slot {cur})")
     log({"event": "serve finished", "driver_done": os.path.exists(DONE)})
     state["deadline"] = 0; save_state()
