@@ -192,6 +192,7 @@ about every 8 minutes; §4.12), and DeepSeek-Coder-V2-Lite as a long-running ser
   coding results: 36/41 Python (88%), 85% TypeScript, 76% Go, 72% Rust (Tables 9 and 10), level with Qwen3-30B-A3B
   but slower. Its 12 h soak had no freeze, but only 25 of 92 tool requests produced a call (Table 8b). Not a
   recommendation: Qwen3-30B-A3B is twice as fast with the same scores and needs no NAS.
+  The NAS share and the model files were removed after the run (2026-12-11).
 - **gpt-oss-20b** on the CPU: 9.2 t/s, 6/7 tools, 12/12 quiz, but it missed the needle and read prompts at
   13 t/s. It needs 12.5 GB at peak, so nothing else fits beside it. In llama-bench it does 8.2 t/s generation
   and 18 t/s prompt reading at depth 0; Qwen3-30B-A3B does 10.5 and 15 t/s (6.1 and 11 t/s at depth 2048).
