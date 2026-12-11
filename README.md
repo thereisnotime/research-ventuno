@@ -188,8 +188,10 @@ about every 8 minutes; §4.12), and DeepSeek-Coder-V2-Lite as a long-running ser
 - **Qwen4-35B-A3B** (released 2026-12-04) also scores 7/7 and 12/12, at about half Qwen3-30B-A3B's speed: 5.2 t/s
   and 7.9 t/s prompt reading, so the 1.7k-token prompt took 222 s. It needs llama.cpp `882eca0e0` (b13101), and
   its 21.8 GB n-gram table (Q8_0) doesn't fit the eMMC next to the 13.4 GB model (ISTA-DASLab GSQ-RCO IQ2_S), so
-  the table was read over NFS from the NAS. Peak RAM was only 3.4 GB because both files are mmapped. Neither its
-  coding test nor a soak has run; an attended run, not a recommendation.
+  the table was read over NFS from the NAS. Peak RAM was only 3.4 GB because both files are mmapped. Its
+  coding results: 36/41 Python (88%), 85% TypeScript, 76% Go, 72% Rust (Tables 9 and 10), level with Qwen3-30B-A3B
+  but slower. Its 12 h soak had no freeze, but only 25 of 92 tool requests produced a call (Table 8b). Not a
+  recommendation: Qwen3-30B-A3B is twice as fast with the same scores and needs no NAS.
 - **gpt-oss-20b** on the CPU: 9.2 t/s, 6/7 tools, 12/12 quiz, but it missed the needle and read prompts at
   13 t/s. It needs 12.5 GB at peak, so nothing else fits beside it. In llama-bench it does 8.2 t/s generation
   and 18 t/s prompt reading at depth 0; Qwen3-30B-A3B does 10.5 and 15 t/s (6.1 and 11 t/s at depth 2048).
@@ -683,6 +685,7 @@ Table 8b. 12-hour soaks, one per engine.
 | LFM2-8B-A1B, llama.cpp CPU | 3528 | 0 | **0** | 24.0 (13.6–24.5) | 504/504 | 36–42 | 0 | 10 / 29 s |
 | Qwen3-4B-2507, Genie | 2155 | 0 | **0** | 16.7 (15.4–17.4) | 307/307 | 35–45 | 4939 | 18 / 141 s |
 | Gemma 4 E4B, App Lab | 1565 | 0 | **0** | 9.6 (9.3–10.0) | 223/223 | 35–41 | 3351 | 26 / 60 s |
+| Qwen4-35B-A3B, llama.cpp CPU ¹ | 645 | 0 | **0** | 4.6 (2.9–5.3) | 25/92 | 35–47 | 0 | 65 / 146 s |
 
 - **None of the three froze** and none slowed down: the average of the last 100 long answers is within about 1% of
   the first 100 in every run, and pinned NPU memory stayed flat (no leak).
@@ -691,6 +694,10 @@ Table 8b. 12-hour soaks, one per engine.
 - LFM2-8B-A1B's single 13.6 t/s answer is one outlier in 3528; it averaged 24.0 t/s from start to end.
 - One 12-hour run per engine is not proof of stability. Still, Genie and App Lab's own llama.cpp runner both went
   through the same load on the NPU without a freeze, where our llama.cpp NPU build froze twice in Table 7.
+- ¹ Qwen4-35B-A3B (2026-12-10) ran with its 21.8 GB n-gram table on NFS from the NAS (§4.2). No freeze, but it
+  called the tool in only 25 of 92 tool requests, against 7/7 in the server test. The misses are spread over the
+  whole 12 h, so it is not degrading: those requests got 100-190 tokens of text instead of a call. The soak uses
+  temperature 0.7 and streaming; the server test does neither, which is the likely difference.
 
 ### 4.12 Coding test
 
@@ -729,7 +736,8 @@ Table 9. Coding results, 41 tasks per variant.
 | Qwen3-30B-A3B-Instruct-2507 (MoE, Q2_K) | llama.cpp CPU | 37 (90%) | **39** | 28 | 25 | 1 | 6.1 | 0 ⁴ | 36 |
 | Qwen3-4B-Thinking-2507, 8k | llama.cpp CPU | 36 (88%) | **37** | **36** | **34** | 0 | 4.4 | 0 | 1062 |
 | Gemma 4 E4B | App Lab (NPU) | 36 (88%) | **37** | 27 | 24 | 0 | 6.2 | 0 ⁵ | 48 |
-| Ternary-Bonsai-2.5-27B (Q2_0) | llama.cpp CPU | 36 (88%) | **38** | 32 | 30 | 0 | **7.2** | 0 | 462 |
+| Ternary-Bonsai-2.5-27B (Q2_0) | llama.cpp CPU | 36 (88%) | **38** | 32 | 30 | 0 | 7.2 | 0 | 462 |
+| Qwen4-35B-A3B (IQ2_S) | llama.cpp CPU | 36 (88%) | **38** | 33 | 31 | 1 | **9.3** | 0 | 114 |
 | Qwen3-4B-2507 | llama.cpp NPU | 35 (85%) | 35 | 18 | 17 | 0 | 6.8 | 1 | 27 |
 | Granite 4.2 3B, 8k | llama.cpp CPU | 34 (83%) | 34 | 29 | 30 | 1 | 6.3 | 0 | 203 |
 | DeepSeek-Coder-V2-Lite (MoE) | llama.cpp CPU | 34 (83%) | 32 of 39 ² | 11 | 13 | 0 | 4.6 | 2 | 43 |
@@ -808,6 +816,10 @@ Table 10. Go, Rust and TypeScript results.
 | Qwen3-30B-A3B-Instruct-2507 (Q2_K) | llama.cpp CPU | TypeScript | 34 of 39 (87%) | 32 | 26 | 39 | 3 | 0 | 29 |
 | Qwen3-30B-A3B-Instruct-2507 (Q2_K) | llama.cpp CPU | Go | 29 of 38 (76%) | 31 | 24 | 35 | 2 | 0 | 70 |
 | Qwen3-30B-A3B-Instruct-2507 (Q2_K) | llama.cpp CPU | Rust | 29 of 39 (74%) | 30 | 24 | 35 | 2 | 0 | 36 |
+| Qwen4-35B-A3B (IQ2_S) | llama.cpp CPU | Python (Table 9) | 36 of 41 (88%) | 38 | 33 | | 1 | | 114 |
+| Qwen4-35B-A3B (IQ2_S) | llama.cpp CPU | TypeScript | 33 of 39 (85%) | 33 | 31 | 39 | 2 | 1 | 74 |
+| Qwen4-35B-A3B (IQ2_S) | llama.cpp CPU | Go | 29 of 38 (76%) | 30 | 21 | 37 | 2 | 0 | 138 |
+| Qwen4-35B-A3B (IQ2_S) | llama.cpp CPU | Rust | 28 of 39 (72%) | 32 | 21 | 37 | 2 | 0 | 93 |
 | Qwen3-4B-2507 | llama.cpp NPU | Python (Table 9) | 35 of 41 (85%) | 35 | 18 | | 0 | | 27 |
 | Qwen3-4B-2507 | llama.cpp NPU | TypeScript | 30 of 39 (77%) | 31 | 20 | 36 | 2 | 0 | 16 |
 | Qwen3-4B-2507 | llama.cpp NPU | Go | 30 of 38 (79%) | 30 | 20 | 38 | 1 | 1 | 43 |
