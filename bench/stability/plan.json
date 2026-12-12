@@ -884,5 +884,116 @@
    "rs",
    "ts"
   ]
+ },
+ {
+  "name": "code.qwen3.5-4b.npu",
+  "kind": "code",
+  "hours": 12,
+  "file": "Qwen3.5-4B-Q4_0.gguf",
+  "url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-Q4_0.gguf",
+  "llama": "/home/arduino/llama-npu-b12244",
+  "server_args": [
+   "-np",
+   "1"
+  ],
+  "host": "VENI"
+ },
+ {
+  "name": "code.multi.qwen3.5-4b.npu",
+  "kind": "code",
+  "hours": 48,
+  "langs": [
+   "go",
+   "rs",
+   "ts"
+  ],
+  "file": "Qwen3.5-4B-Q4_0.gguf",
+  "url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-Q4_0.gguf",
+  "llama": "/home/arduino/llama-npu-b12244",
+  "server_args": [
+   "-np",
+   "1"
+  ],
+  "host": "VENI"
+ },
+ {
+  "name": "qwen3.5-4b.npu",
+  "hours": 12,
+  "file": "Qwen3.5-4B-Q4_0.gguf",
+  "url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-Q4_0.gguf",
+  "llama": "/home/arduino/llama-npu-b12244",
+  "server_args": [
+   "-np",
+   "1"
+  ],
+  "host": "VENI"
+ },
+ {
+  "name": "code.qwen3.5-9b.npu",
+  "kind": "code",
+  "hours": 12,
+  "file": "Qwen3.5-9B-Q4_0.gguf",
+  "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/main/Qwen3.5-9B-Q4_0.gguf",
+  "llama": "/home/arduino/llama-npu-b12244",
+  "server_args": [
+   "-np",
+   "1"
+  ],
+  "host": "VENI"
+ },
+ {
+  "name": "code.multi.qwen3.5-9b.npu",
+  "kind": "code",
+  "hours": 48,
+  "langs": [
+   "go",
+   "rs",
+   "ts"
+  ],
+  "file": "Qwen3.5-9B-Q4_0.gguf",
+  "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/main/Qwen3.5-9B-Q4_0.gguf",
+  "llama": "/home/arduino/llama-npu-b12244",
+  "server_args": [
+   "-np",
+   "1"
+  ],
+  "host": "VENI"
+ },
+ {
+  "name": "qwen3.5-9b.npu",
+  "hours": 12,
+  "file": "Qwen3.5-9B-Q4_0.gguf",
+  "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/main/Qwen3.5-9B-Q4_0.gguf",
+  "llama": "/home/arduino/llama-npu-b12244",
+  "server_args": [
+   "-np",
+   "1"
+  ],
+  "host": "VENI"
+ },
+ {
+  "name": "code.multi.bonsai-2.5-27b.cpu",
+  "kind": "code",
+  "hours": 72,
+  "dev": "cpu",
+  "file": "Ternary-Bonsai-2.5-27B-Q2_0.gguf",
+  "url": "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF/resolve/main/Ternary-Bonsai-2.5-27B-Q2_0.gguf",
+  "llama": "/home/arduino/llama-npu-b12244",
+  "server_args": [
+   "-np",
+   "1",
+   "--load-mode",
+   "mmap+mlock",
+   "--cache-ram",
+   "0"
+  ],
+  "ctx": 4096,
+  "watchdog": 3600,
+  "host": "VENI",
+  "langs": [
+   "go",
+   "rs",
+   "ts"
+  ]
  }
 ]
