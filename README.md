@@ -945,6 +945,10 @@ machine rebooted after an OS upgrade on 12-04 at 14:00 UTC, before the results w
 on no driver was running: the 30B's 48-hour continuation (phase 48) received no requests at all. There is nothing to
 report, and no score is given for either model. The boards' phase logs are in [`results/aider/`](results/aider/).
 
+Both runs were restarted on 12-07 with the driver's work directory moved from `~/.cache` to `~/.local/share/veni-aider`: phase 50 (30B, VIDI)
+and phase 51 (4B, VICI, extended to 12-18 because of NPU wedges). They are still running; the scores go here when
+they finish.
+
 ## 5. Stability findings
 
 All fixes and workarounds that kept the board running (firmware rollback, leak guards, watchdog, sysrq

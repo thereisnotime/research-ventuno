@@ -261,6 +261,10 @@ prompt.
     the next start failed on the container name. It then exited 0 and wrote `serve-done` anyway. The driver now
     removes its container on exit and before every run, and only writes `serve-done` when all 225 results are
     in with no connection errors.
+- **Follow-up on 12-11:** after one of VICI's watchdog resets the Aider driver kept waiting on a connection to the
+  server that no longer existed. The server came back healthy but got no requests for 2.5 hours, until the driver was
+  restarted by hand. Not fixed yet: after a reset, check that the board gets requests again. By 12-12 VICI had
+  been reset 63 times in this phase, so its deadline was moved from 12-11 to 12-18.
 
 ## What did not help
 
