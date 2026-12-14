@@ -1,0 +1,35 @@
+{
+    "testdir": "/benchmarks/2026-12-07-17-29-11--serve.aider.qwen3-4b.npu.r2/go/exercises/practice/react",
+    "testcase": "react",
+    "model": "openai/m",
+    "edit_format": "whole",
+    "tests_outcomes": [
+        false,
+        false
+    ],
+    "cost": 0.0,
+    "duration": 449.2235255241394,
+    "test_timeouts": 0,
+    "commit_hash": "5dc9490",
+    "num_error_outputs": 0,
+    "num_user_asks": 0,
+    "num_exhausted_context_windows": 0,
+    "num_malformed_responses": 0,
+    "syntax_errors": 0,
+    "indentation_errors": 0,
+    "lazy_comments": 0,
+    "reasoning_effort": null,
+    "prompt_tokens": 5156,
+    "completion_tokens": 2813,
+    "thinking_tokens": null,
+    "chat_hashes": [
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "0521636a526e2dffdc982e382800e37ae541ba29"
+        ],
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "deb9cceb1255ac2fe7fb89e54f936a30963ba3b0"
+        ]
+    ]
+}

@@ -1,0 +1,55 @@
+{
+    "testdir": "/benchmarks/2026-12-07-17-29-11--serve.aider.qwen3-4b.npu.r2/cpp/exercises/practice/queen-attack",
+    "testcase": "queen-attack",
+    "model": "openai/m",
+    "edit_format": "whole",
+    "tests_outcomes": [
+        false,
+        false
+    ],
+    "cost": 0.0,
+    "duration": 8481.327674865723,
+    "test_timeouts": 0,
+    "commit_hash": "5dc9490",
+    "num_error_outputs": 1,
+    "num_user_asks": 7,
+    "num_exhausted_context_windows": 1,
+    "num_malformed_responses": 0,
+    "syntax_errors": 0,
+    "indentation_errors": 0,
+    "lazy_comments": 0,
+    "reasoning_effort": null,
+    "prompt_tokens": 23573,
+    "completion_tokens": 4278,
+    "thinking_tokens": null,
+    "chat_hashes": [
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "d7fc222b5b9b6a5a52879a33ad36d642d73363b4"
+        ],
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "615b47f75f9492d6d5abb7a05bb287fb723257d8"
+        ],
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "cd4a6b56ca09131f8b4785057186211e011f9f91"
+        ],
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "cd4a6b56ca09131f8b4785057186211e011f9f91"
+        ],
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "6450d8c9d5f8a6ce8961295bccfb9ab57d2badd5"
+        ],
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "8afaaeb6e2b34e9ae2b7ffd6123bb9afa7dce8f5"
+        ],
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "3db4c99aafe20f752f5255058a2a08f9b0a00fd8"
+        ]
+    ]
+}

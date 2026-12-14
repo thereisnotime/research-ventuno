@@ -1,0 +1,35 @@
+{
+    "testdir": "/benchmarks/2026-12-07-17-29-11--serve.aider.qwen3-4b.npu.r2/rust/exercises/practice/nucleotide-codons",
+    "testcase": "nucleotide-codons",
+    "model": "openai/m",
+    "edit_format": "whole",
+    "tests_outcomes": [
+        false,
+        false
+    ],
+    "cost": 0.0,
+    "duration": 170.80996942520142,
+    "test_timeouts": 0,
+    "commit_hash": "5dc9490",
+    "num_error_outputs": 0,
+    "num_user_asks": 0,
+    "num_exhausted_context_windows": 0,
+    "num_malformed_responses": 0,
+    "syntax_errors": 0,
+    "indentation_errors": 0,
+    "lazy_comments": 0,
+    "reasoning_effort": null,
+    "prompt_tokens": 3674,
+    "completion_tokens": 1147,
+    "thinking_tokens": null,
+    "chat_hashes": [
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "d8438e7db3fe64b4119d309c303b2b1f0ffbc214"
+        ],
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "8dd23bd8f56ba3f0452aed1042a875d4680fb621"
+        ]
+    ]
+}

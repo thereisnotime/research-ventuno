@@ -1,0 +1,43 @@
+{
+    "testdir": "/benchmarks/2026-12-07-17-45-36--serve.aider.qwen3-30b-a3b-2507.cpu.r2/cpp/exercises/practice/phone-number",
+    "testcase": "phone-number",
+    "model": "openai/m",
+    "edit_format": "whole",
+    "tests_outcomes": [
+        false,
+        false
+    ],
+    "cost": 0.0,
+    "duration": 3488.5164275169373,
+    "test_timeouts": 0,
+    "commit_hash": "5dc9490",
+    "num_error_outputs": 0,
+    "num_user_asks": 2,
+    "num_exhausted_context_windows": 0,
+    "num_malformed_responses": 0,
+    "syntax_errors": 0,
+    "indentation_errors": 0,
+    "lazy_comments": 0,
+    "reasoning_effort": null,
+    "prompt_tokens": 16455,
+    "completion_tokens": 1606,
+    "thinking_tokens": null,
+    "chat_hashes": [
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "a660ff78cd5024c7dba227ed7d04a8019b721cf5"
+        ],
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "05cdc439f43a7d00f80397bb3d155460959c4810"
+        ],
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "a644f0c6e3e999b8512bbefd658b168daf25fc9d"
+        ],
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "8bf04ea65fe22530d2f9d74e657ae145696b1250"
+        ]
+    ]
+}

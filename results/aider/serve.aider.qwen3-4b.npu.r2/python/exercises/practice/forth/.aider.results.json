@@ -1,0 +1,31 @@
+{
+    "testdir": "/benchmarks/2026-12-07-17-29-11--serve.aider.qwen3-4b.npu.r2/python/exercises/practice/forth",
+    "testcase": "forth",
+    "model": "openai/m",
+    "edit_format": "whole",
+    "tests_outcomes": [
+        false,
+        false
+    ],
+    "cost": 0.0,
+    "duration": 159.71552395820618,
+    "test_timeouts": 0,
+    "commit_hash": "5dc9490",
+    "num_error_outputs": 1,
+    "num_user_asks": 0,
+    "num_exhausted_context_windows": 0,
+    "num_malformed_responses": 0,
+    "syntax_errors": 0,
+    "indentation_errors": 0,
+    "lazy_comments": 0,
+    "reasoning_effort": null,
+    "prompt_tokens": 1396,
+    "completion_tokens": 865,
+    "thinking_tokens": null,
+    "chat_hashes": [
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "7120e5ea4350ff44df833b660b9a18bc7d299e01"
+        ]
+    ]
+}

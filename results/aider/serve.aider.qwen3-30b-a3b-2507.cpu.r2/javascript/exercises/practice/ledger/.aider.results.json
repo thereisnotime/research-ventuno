@@ -1,0 +1,35 @@
+{
+    "testdir": "/benchmarks/2026-12-07-17-45-36--serve.aider.qwen3-30b-a3b-2507.cpu.r2/javascript/exercises/practice/ledger",
+    "testcase": "ledger",
+    "model": "openai/m",
+    "edit_format": "whole",
+    "tests_outcomes": [
+        false,
+        false
+    ],
+    "cost": 0.0,
+    "duration": 1387.9465956687927,
+    "test_timeouts": 0,
+    "commit_hash": "5dc9490",
+    "num_error_outputs": 0,
+    "num_user_asks": 0,
+    "num_exhausted_context_windows": 0,
+    "num_malformed_responses": 0,
+    "syntax_errors": 0,
+    "indentation_errors": 0,
+    "lazy_comments": 0,
+    "reasoning_effort": null,
+    "prompt_tokens": 5141,
+    "completion_tokens": 1890,
+    "thinking_tokens": null,
+    "chat_hashes": [
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "7d7161970231b025e0c4610cd7784eb7f87df8de"
+        ],
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "5c2c6e55c7381e979f260c2e769f6d77d7457704"
+        ]
+    ]
+}

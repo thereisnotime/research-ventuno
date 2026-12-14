@@ -1,0 +1,35 @@
+{
+    "testdir": "/benchmarks/2026-12-07-17-45-36--serve.aider.qwen3-30b-a3b-2507.cpu.r2/javascript/exercises/practice/binary",
+    "testcase": "binary",
+    "model": "openai/m",
+    "edit_format": "whole",
+    "tests_outcomes": [
+        false,
+        true
+    ],
+    "cost": 0.0,
+    "duration": 579.5379972457886,
+    "test_timeouts": 0,
+    "commit_hash": "5dc9490",
+    "num_error_outputs": 0,
+    "num_user_asks": 0,
+    "num_exhausted_context_windows": 0,
+    "num_malformed_responses": 0,
+    "syntax_errors": 0,
+    "indentation_errors": 0,
+    "lazy_comments": 0,
+    "reasoning_effort": null,
+    "prompt_tokens": 3145,
+    "completion_tokens": 700,
+    "thinking_tokens": null,
+    "chat_hashes": [
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "3f16070f042af568654daa2bc0f8cc3079aeb900"
+        ],
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "83a7f537e6f45e218fb8a15a6d4398855d14224f"
+        ]
+    ]
+}

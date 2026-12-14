@@ -1,0 +1,35 @@
+{
+    "testdir": "/benchmarks/2026-12-07-17-45-36--serve.aider.qwen3-30b-a3b-2507.cpu.r2/python/exercises/practice/dot-dsl",
+    "testcase": "dot-dsl",
+    "model": "openai/m",
+    "edit_format": "whole",
+    "tests_outcomes": [
+        false,
+        false
+    ],
+    "cost": 0.0,
+    "duration": 1288.3328523635864,
+    "test_timeouts": 0,
+    "commit_hash": "5dc9490",
+    "num_error_outputs": 0,
+    "num_user_asks": 0,
+    "num_exhausted_context_windows": 0,
+    "num_malformed_responses": 0,
+    "syntax_errors": 0,
+    "indentation_errors": 0,
+    "lazy_comments": 0,
+    "reasoning_effort": null,
+    "prompt_tokens": 5082,
+    "completion_tokens": 983,
+    "thinking_tokens": null,
+    "chat_hashes": [
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "b8102e06e92d1eddd47efdc76f15e7f44a601171"
+        ],
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "c67513b6757b1fe6c6d8ca264466a5f44705a83c"
+        ]
+    ]
+}

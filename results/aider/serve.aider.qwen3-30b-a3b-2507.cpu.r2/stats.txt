@@ -1,0 +1,32 @@
+──── /benchmarks/2026-12-07-17-45-36--serve.aider.qwen3-30b-a3b-2507.cpu.r2 ────
+- dirname: 2026-12-07-17-45-36--serve.aider.qwen3-30b-a3b-2507.cpu.r2
+  test_cases: 223
+  model: openai/m
+  edit_format: whole
+  commit_hash: 5dc9490
+  pass_rate_1: 8.5
+  pass_rate_2: 17.0
+  pass_num_1: 19
+  pass_num_2: 38
+  percent_cases_well_formed: 100.0
+  error_outputs: 41
+  num_malformed_responses: 0
+  num_with_malformed_responses: 0
+  user_asks: 81
+  lazy_comments: 0
+  syntax_errors: 0
+  indentation_errors: 0
+  exhausted_context_windows: 23
+  prompt_tokens: 1268499
+  completion_tokens: 304381
+  test_timeouts: 3
+  total_tests: 225
+  command: aider --model openai/m
+  date: 2026-12-07
+  versions: 0.86.3.dev
+  seconds_per_case: 1799.4
+  total_cost: 0.0000
+
+costs: $0.0000/test-case, $0.00 total, $0.00 projected
+────────────────────────────────────────────────────────────────────────────────
+Warning: /benchmarks/2026-12-07-17-45-36--serve.aider.qwen3-30b-a3b-2507.cpu.r2 is incomplete: 223 of 225
