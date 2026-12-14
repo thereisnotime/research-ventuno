@@ -263,8 +263,16 @@ prompt.
     in with no connection errors.
 - **Follow-up on 12-11:** after one of VICI's watchdog resets the Aider driver kept waiting on a connection to the
   server that no longer existed. The server came back healthy but got no requests for 2.5 hours, until the driver was
-  restarted by hand. Not fixed yet: after a reset, check that the board gets requests again. By 12-12 VICI had
+  restarted by hand. It happened twice more by 12-14. Fixed on 12-14 with
+  [`bench/aider/kick_idle.sh`](../bench/aider/kick_idle.sh), run every minute by a user timer on the workstation:
+  when a board answers `/health` but `/slots` has not been busy for 10 minutes, it restarts that board's driver.
+  The driver units also remove their container on stop now (`ExecStopPost`); stopping VIDI's left it running. By 12-12 VICI had
   been reset 63 times in this phase, so its deadline was moved from 12-11 to 12-18.
+- **12-13/14, VENI:** Qwen3.5-9B on the NPU stopped replying at 08:06 UTC. The runner's sysrq reboot hung
+  and the board stayed dead for about 28 hours until it was power-cycled by hand, the same as VICI on 12-09.
+  The hardware watchdog was armed (`qcom_wdt`, 30 s, `watchdog.stop_on_reboot=0`) and did not reset it, so the
+  hang is below what Linux controls. A watchdog-triggered reboot would not help either. The only reliable fix is
+  cutting the power from outside (a smart plug driven by a check that sees the board gone).
 
 ## What did not help
 
