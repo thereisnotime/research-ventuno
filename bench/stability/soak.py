@@ -7,7 +7,7 @@ A request stuck for 5 min, or a server that dies, counts as a freeze: it is logg
 (never a kill of the NPU process). The unit restarts after boot and carries on with the same phase. When a phase's
 time is up the next phase is selected and the board rebooted; after the last phase the unit disables itself.
 Phases can name the board they run on ("host"), so VENI, VIDI and VICI can share the queue."""
-import glob, json, os, re, subprocess, threading, time, urllib.error, urllib.request
+import glob, json, os, re, subprocess, sys, threading, time, urllib.error, urllib.request
 
 HOME = "/home/arduino/llm-bench/soak"
 MODELS = "/home/arduino/llm-models"
@@ -98,7 +98,24 @@ def stop_npu():
     log({"event": "npu stopped", "result": res, "state": state, "s": round(time.time() - t0, 1)})
 
 
+REBOOTING = False
+
+
+def _hold_on_error(*exc):
+    # The watchdogs reboot from a timer thread while the main thread waits on the server. Stopping the NPU kills the
+    # server, the main thread's request fails, and an uncaught error would end the process (and the daemon timer
+    # thread with it) before the sysrq reboot. Keep the process alive while a reboot is under way.
+    if REBOOTING:
+        time.sleep(300)
+    sys.__excepthook__(*exc)
+
+
+sys.excepthook = _hold_on_error
+
+
 def reboot():
+    global REBOOTING
+    REBOOTING = True
     try:
         stop_npu()
     except Exception as e:

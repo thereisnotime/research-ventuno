@@ -284,6 +284,12 @@ prompt.
   Theory: the reboots that hang in firmware are the ones that reset with the DSP still wedged. VICI wedges about
   once an hour, so it will show quickly whether the stop works on a wedged DSP and whether hangs go away; if a
   board hangs again, the last logged event shows which step it stopped in.
+- **12-14, first result (VENI, 16:38 UTC):** on a real wedge the cdsp stop returned at once (`rc=0`, state
+  `offline`), and the kernel logged a `refcount_warn_saturate` in `fastrpc_user_free` from `fastrpc_device_release`
+  as llama-server exited: the fastrpc driver mis-counts its references on teardown, which fits the leak. The reboot
+  itself did not happen, because of a runner bug: the code-phase watchdog resets from a timer thread, stopping
+  the NPU killed the server, the main thread's request failed and the uncaught error ended the process before
+  the sysrq. Fixed: while a reboot is under way an uncaught error holds the process for 300 s.
 
 ## What did not help
 
