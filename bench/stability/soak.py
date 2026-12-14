@@ -79,7 +79,30 @@ def temps():
             "cpu_c": max((v for k, v in t.items() if k.startswith("cpu")), default=None)}
 
 
+def stop_npu():
+    """Stop the compute DSP (cdsp0) from Linux before a reboot. Theory under test: warm reboots that hang in
+    firmware are the ones that reset with the DSP still wedged. A stuck stop must not block the reboot, so the
+    child is never reaped after the timeout (it may be in D state)."""
+    rp = next((r for r in glob.glob("/sys/class/remoteproc/remoteproc*")
+               if open(f"{r}/firmware").read().strip().endswith("cdsp0.mbn")), None)
+    if not rp or open(f"{rp}/state").read().strip() != "running":
+        return
+    log({"event": "npu stop", "pinned_mb": pinned_mb()})
+    t0 = time.time()
+    p = subprocess.Popen(["sh", "-c", f"echo stop > {rp}/state"])
+    try:
+        res = f"rc={p.wait(30)}"
+    except subprocess.TimeoutExpired:
+        res = "timeout"
+    state = open(f"{rp}/state").read().strip() if res != "timeout" else None   # don't touch a stuck rproc again
+    log({"event": "npu stopped", "result": res, "state": state, "s": round(time.time() - t0, 1)})
+
+
 def reboot():
+    try:
+        stop_npu()
+    except Exception as e:
+        log({"event": "npu stop", "result": repr(e)})
     for c in "sub":
         open("/proc/sysrq-trigger", "w").write(c); time.sleep(2)
 

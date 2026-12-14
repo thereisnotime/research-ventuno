@@ -273,6 +273,17 @@ prompt.
   The hardware watchdog was armed (`qcom_wdt`, 30 s, `watchdog.stop_on_reboot=0`) and did not reset it, so the
   hang is below what Linux controls. A watchdog-triggered reboot would not help either. The only reliable fix is
   cutting the power from outside (a smart plug driven by a check that sees the board gone).
+- **12-14, NPU restart test on VENI** (healthy NPU, model loaded and serving): stopping the runner killed
+  llama-server, then `echo stop`/`echo start` on the cdsp remoteproc (`remoteproc1`, `cdsp0.mbn`) took under 1 s
+  each, the firmware booted again and `llama-cli --list-devices` saw HTP0. No freeze. But the 5 GB the model had
+  mapped stayed pinned (54 DMA-bufs, still attached to the fastrpc compute-cb devices, owned by no process) and the
+  DSP restart did not release them; only the reboot did. So restarting the NPU can't replace the reboot as long
+  as this leak exists.
+- **12-14, change under test:** before every reboot `soak.py` now stops the cdsp from Linux (30 s timeout, never
+  waits on a stuck stop) and logs `npu stop` / `npu stopped` with the result and time before the sysrq reboot.
+  Theory: the reboots that hang in firmware are the ones that reset with the DSP still wedged. VICI wedges about
+  once an hour, so it will show quickly whether the stop works on a wedged DSP and whether hangs go away; if a
+  board hangs again, the last logged event shows which step it stopped in.
 
 ## What did not help
 
