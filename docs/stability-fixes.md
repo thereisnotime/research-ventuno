@@ -290,6 +290,14 @@ prompt.
   itself did not happen, because of a runner bug: the code-phase watchdog resets from a timer thread, stopping
   the NPU killed the server, the main thread's request failed and the uncaught error ended the process before
   the sysrq. Fixed: while a reboot is under way an uncaught error holds the process for 300 s.
+- **12-15, theory disproven (VENI):** Qwen3.5-9B wedged at 06:27 UTC; the cdsp stop succeeded (`rc=0`, offline)
+  and the sysrq reboot still hung, for 6 hours until a manual power cycle. So the firmware hang does not need a
+  wedged DSP: it happens on warm reboots after NPU use even with the DSP stopped. The board's PMIC (PMK8350) has
+  its own watchdog, which would reset the SoC from outside the hung firmware, but the device tree has no node for
+  it and the kernel's `pm8916_wdt` driver does not cover this PMIC's register layout. Every hang seen so far
+  followed a reboot after NPU use; CPU-only phases skip reboots and have never hung (VIDI: 6 days up). Decision:
+  no more unattended NPU work. VENI's remaining NPU phase (Qwen3.5-9B soak, phase 61, stopped at 645 requests
+  with 26 wedges) was skipped for the CPU-only Bonsai phase.
 
 ## What did not help
 
