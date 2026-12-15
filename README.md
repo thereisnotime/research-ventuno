@@ -2,7 +2,15 @@
 
 - **Hardware:** Arduino VENTUNO Q (Qualcomm QCS8300, Hexagon NPU, 16 GB LPDDR)
 - **Engines:** llama.cpp (Hexagon/HTP and CPU backends), Qualcomm Genie (QNN)
-- **Data collected:** 2026-11-08 to 2026-12-07 (main suite 11-08 to 11-18; coding and soaks to 12-07, on three boards from 11-29) · **Status:** complete for the models listed; see §6 for open items
+- **Data collected:** 2026-11-08 to 2026-12-15 (main suite 11-08 to 11-18; coding, soaks and Aider to 12-15, on three boards from 11-29) · **Status:** complete for the models listed; see §6 for open items
+
+> **Verdict: the VENTUNO Q is not usable for NPU inference without someone standing next to it.** Over five weeks on
+> three boards, llama.cpp's NPU path wedged at random on every model size, and the boards froze hard after NPU use
+> often enough that every unattended setup tried (hardware watchdog, sysrq reboots, stopping the DSP before reboot)
+> still needed a person to pull the power (§5). The "40 TOPS" works out to about 3.5 TOPS with llama.cpp and 8-11
+> TOPS with Qualcomm's own runtime (§4.7), and generation is capped by memory bandwidth, so the CPU is nearly as fast
+> as the NPU. CPU-only inference was stable (one board ran 6 days without a fault) but slow. If you want a box for
+> local LLMs, buy something else.
 
 ## Abstract
 
@@ -17,7 +25,9 @@ the NPU (7/7 tools, 12/12 quiz, 12.6 tokens/s); the fastest usable model was LFM
 model sizes and in two cases froze the whole board, which is documented together with the mitigations used to finish
 the run unattended. In 12-hour soaks Qualcomm's Genie (Qwen3-4B, 16.7 tokens/s) and Arduino's App Lab runner (Gemma 4
 E4B) did not freeze, where llama.cpp on the NPU froze twice, so those two and LFM2-8B-A1B on the CPU are the
-always-on picks. A coding test (41 HumanEval tasks in Python, plus Go, Rust and TypeScript) put gpt-oss-20b on the CPU
+always-on picks. Even outside inference the boards were not reliable: after NPU use, a warm reboot froze the
+board hard three times between 12-09 and 12-15, and neither the SoC watchdog nor stopping the DSP first got it back
+without a power cycle, so NPU work was stopped on all three boards. A coding test (41 HumanEval tasks in Python, plus Go, Rust and TypeScript) put gpt-oss-20b on the CPU
 first in every language (95% Python, 82-87% in the others) at about 8.5 tokens/s. Against the advertised "up to 40 dense TOPS" for LLMs, prompt processing with llama.cpp reached about
 3.5 TOPS (9%) on two different models, with the NPU's matrix engine carrying all of it; Qualcomm's own runtime
 reached about 8.3 TOPS (21%) at the same 512-token prompt, and about 10-11 TOPS on longer prompts once its fixed per-request cost is excluded. Generation is limited by memory: the board delivers about 28-30 GB/s, and the NPU
@@ -936,7 +946,7 @@ Runs added on 2026-11-29 to 12-04, split over three boards (VENI, VIDI, VICI):
   now count only at the start of a line. Of the other runs only one FrogNano TypeScript reply parses differently,
   so the older rows in this table are unchanged.
 
-**Aider Polyglot: no results.** Qwen3-30B-A3B (CPU, VIDI, phases 46 and 48, 11-30 to 12-06) and Qwen3-4B (NPU,
+**Aider Polyglot.** The first attempt produced no results. Qwen3-30B-A3B (CPU, VIDI, phases 46 and 48, 11-30 to 12-06) and Qwen3-4B (NPU,
 VICI, phase 47, 11-30 to 12-06) were served by the boards for Aider, which ran on a separate workstation
 ([`bench/aider/`](bench/aider/)). The board side worked: the server logs show about 650 requests answered by the
 30B and about 25 by the 4B, whose phase also lost 31 hours to two failed NPU reloads ([board notes](docs/board-notes.md)).
@@ -946,8 +956,18 @@ on no driver was running: the 30B's 48-hour continuation (phase 48) received no 
 report, and no score is given for either model. The boards' phase logs are in [`results/aider/`](results/aider/).
 
 Both runs were restarted on 12-07 with the driver's work directory moved from `~/.cache` to `~/.local/share/veni-aider`: phase 50 (30B, VIDI)
-and phase 51 (4B, VICI, extended to 12-18 because of NPU wedges). They are still running; the scores go here when
-they finish.
+and phase 51 (4B, VICI). All 225 exercises were attempted by each; results and Aider's `stats.txt` are in
+[`results/aider/serve.aider.qwen3-30b-a3b-2507.cpu.r2/`](results/aider/serve.aider.qwen3-30b-a3b-2507.cpu.r2/) and
+[`results/aider/serve.aider.qwen3-4b.npu.r2/`](results/aider/serve.aider.qwen3-4b.npu.r2/).
+
+| Model (board) | Pass, 1st try | Pass, 2nd try | C++ | Go | Java | JS | Python | Rust | Dates |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| Qwen3-30B-A3B-2507 (CPU, VIDI) | 19 (8.4%) | **38 (16.9%)** | 5/26 | 6/39 | 4/47 | 11/49 | 7/34 | 5/30 | 12-07 to 12-13 |
+| Qwen3-4B-Instruct-2507 (NPU, VICI) | 8 (3.6%) | **23 (10.2%)** | 3/26 | 2/39 | 5/47 | 5/49 | 7/34 | 1/30 | 12-07 to 12-15 |
+
+Per-language columns are second-try passes. The 4B run took 8 days (about 25 minutes per exercise) because the NPU
+wedged repeatedly and the board froze twice; its driver also hung after board resets until an idle watchdog was
+added (`bench/aider/kick_idle.sh`). Neither model is useful for multi-file coding at these speeds.
 
 ## 5. Stability findings
 
@@ -963,6 +983,13 @@ configuration in [docs/stability-fixes.md](docs/stability-fixes.md).
   `HISTORY_EVICTION_THRESHOLD=100` (history eviction's facts pass crashes it). See [`engines/genie-compose.yaml`](engines/genie-compose.yaml).
 - The two late CPU reruns (Qwen3-4B 3.3 t/s, LFM2-8B 7.8 t/s) were slowed by something else on the CPU; the
   original CPU numbers stand.
+- **Warm reboots after NPU use freeze the board hard.** VICI on 12-09, VENI on 12-13 (28 hours dark) and VENI on
+  12-15 hung during the sysrq reboot that followed an NPU session. The Qualcomm watchdog (30 s, armed through systemd)
+  never fired, and stopping the DSP cleanly before the reboot (`remoteproc` state offline, rc 0) did not prevent the
+  12-15 hang. A killed llama-server leaves 5-6 GB of DMA buffers pinned that only a reboot frees, so the NPU path
+  needs a reboot after every wedge, and that reboot is what hangs. The board's PMIC (PMK8350) watchdog, which could
+  reset it from outside, is not described in the device tree and not supported by the kernel driver. CPU-only runs
+  need no reboots and never hung. After 12-15 all NPU work was stopped; the remaining runs are CPU-only.
 - Genie (Qwen3-4B) and App Lab (Gemma 4 E4B) each ran a 12-hour soak without a freeze, as did LFM2-8B-A1B on the
   CPU (Table 8b).
 - The big CPU models are limited by RAM, not the NPU: gpt-oss-20b with its weights locked in RAM (`mmap+mlock`) ran
@@ -1002,8 +1029,9 @@ log, watchdog configuration and recovery procedure are in [docs/board-notes.md](
   for Ternary-Bonsai-2.5-27B (only Python was queued). The short-budget Qwen3-4B-Thinking run in Go/Rust/TypeScript
   was stopped halfway on purpose.
 - The coding test is HumanEval-sized and likely contaminated (§4.12). It ranks models but says little about real,
-  multi-file coding. The Aider Polyglot runs meant to cover that (Qwen3-30B-A3B and Qwen3-4B) produced no results:
-  the driver's work directory was lost on 12-04 (§4.12). They would have to be run again.
+  multi-file coding. Aider Polyglot covers that for two models only (§4.12), each run once.
+- Stopped early on 12-15 when NPU work ended: the Qwen3.5-9B NPU soak (645 requests, 26 wedges). Qwen3.5-4B/9B coding
+  and soak results and Bonsai-27B Go/Rust/TypeScript (CPU, running on VENI) are not yet in the tables.
 - The Adreno 623 GPU (Mesa Turnip Vulkan) is still untested: the GPU items ran before llama.cpp's Vulkan build
   was installed on the board, so they failed without measuring anything and are left out of the tables.
 

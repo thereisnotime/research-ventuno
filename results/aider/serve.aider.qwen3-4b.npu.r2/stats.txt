@@ -1,32 +1,31 @@
 ───────── /benchmarks/2026-12-07-17-29-11--serve.aider.qwen3-4b.npu.r2 ─────────
 - dirname: 2026-12-07-17-29-11--serve.aider.qwen3-4b.npu.r2
-  test_cases: 185
+  test_cases: 225
   model: openai/m
   edit_format: whole
   commit_hash: 5dc9490
-  pass_rate_1: 3.8
-  pass_rate_2: 10.3
-  pass_num_1: 7
-  pass_num_2: 19
+  pass_rate_1: 3.6
+  pass_rate_2: 10.2
+  pass_num_1: 8
+  pass_num_2: 23
   percent_cases_well_formed: 100.0
-  error_outputs: 49
+  error_outputs: 127
   num_malformed_responses: 0
   num_with_malformed_responses: 0
-  user_asks: 100
+  user_asks: 115
   lazy_comments: 0
   syntax_errors: 0
   indentation_errors: 0
-  exhausted_context_windows: 33
-  prompt_tokens: 1251670
-  completion_tokens: 302144
+  exhausted_context_windows: 35
+  prompt_tokens: 1504200
+  completion_tokens: 369295
   test_timeouts: 2
   total_tests: 225
   command: aider --model openai/m
   date: 2026-12-07
   versions: 0.86.3.dev
-  seconds_per_case: 2007.8
+  seconds_per_case: 1496.4
   total_cost: 0.0000
 
 costs: $0.0000/test-case, $0.00 total, $0.00 projected
 ────────────────────────────────────────────────────────────────────────────────
-Warning: /benchmarks/2026-12-07-17-29-11--serve.aider.qwen3-4b.npu.r2 is incomplete: 185 of 225
