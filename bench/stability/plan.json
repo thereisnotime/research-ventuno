@@ -995,5 +995,119 @@
    "rs",
    "ts"
   ]
+ },
+ {
+  "name": "code.qwen3.5-9b.cpu",
+  "kind": "code",
+  "hours": 24,
+  "file": "Qwen3.5-9B-Q4_0.gguf",
+  "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/main/Qwen3.5-9B-Q4_0.gguf",
+  "llama": "/home/arduino/llama-npu-b12244",
+  "dev": "cpu",
+  "ctx": 4096,
+  "server_args": [
+   "-np",
+   "1",
+   "--cache-ram",
+   "0"
+  ],
+  "watchdog": 1800,
+  "host": "VIDI"
+ },
+ {
+  "name": "code.multi.qwen3.5-9b.cpu",
+  "kind": "code",
+  "hours": 72,
+  "langs": [
+   "go",
+   "rs",
+   "ts"
+  ],
+  "file": "Qwen3.5-9B-Q4_0.gguf",
+  "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/main/Qwen3.5-9B-Q4_0.gguf",
+  "llama": "/home/arduino/llama-npu-b12244",
+  "dev": "cpu",
+  "ctx": 4096,
+  "server_args": [
+   "-np",
+   "1",
+   "--cache-ram",
+   "0"
+  ],
+  "watchdog": 1800,
+  "host": "VIDI"
+ },
+ {
+  "name": "qwen3.5-9b.cpu",
+  "hours": 12,
+  "file": "Qwen3.5-9B-Q4_0.gguf",
+  "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/main/Qwen3.5-9B-Q4_0.gguf",
+  "llama": "/home/arduino/llama-npu-b12244",
+  "dev": "cpu",
+  "ctx": 4096,
+  "server_args": [
+   "-np",
+   "1",
+   "--cache-ram",
+   "0"
+  ],
+  "host": "VIDI"
+ },
+ {
+  "name": "code.qwen3.5-4b.cpu",
+  "kind": "code",
+  "hours": 16,
+  "file": "Qwen3.5-4B-Q4_0.gguf",
+  "url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-Q4_0.gguf",
+  "llama": "/home/arduino/llama-npu-b12244",
+  "dev": "cpu",
+  "ctx": 4096,
+  "server_args": [
+   "-np",
+   "1",
+   "--cache-ram",
+   "0"
+  ],
+  "watchdog": 1800,
+  "host": "VICI"
+ },
+ {
+  "name": "code.multi.qwen3.5-4b.cpu",
+  "kind": "code",
+  "hours": 48,
+  "langs": [
+   "go",
+   "rs",
+   "ts"
+  ],
+  "file": "Qwen3.5-4B-Q4_0.gguf",
+  "url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-Q4_0.gguf",
+  "llama": "/home/arduino/llama-npu-b12244",
+  "dev": "cpu",
+  "ctx": 4096,
+  "server_args": [
+   "-np",
+   "1",
+   "--cache-ram",
+   "0"
+  ],
+  "watchdog": 1800,
+  "host": "VICI"
+ },
+ {
+  "name": "qwen3.5-4b.cpu",
+  "hours": 12,
+  "file": "Qwen3.5-4B-Q4_0.gguf",
+  "url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-Q4_0.gguf",
+  "llama": "/home/arduino/llama-npu-b12244",
+  "dev": "cpu",
+  "ctx": 4096,
+  "server_args": [
+   "-np",
+   "1",
+   "--cache-ram",
+   "0"
+  ],
+  "host": "VICI"
  }
 ]

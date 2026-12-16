@@ -176,13 +176,22 @@ def holds_npu(pid):
 
 
 def next_phase(prev):
-    """Start the next phase. Reboot only when the last one touched the NPU or left buffers pinned: warm
-    reboots sometimes hang this board in firmware where no watchdog reaches, so CPU-only phases skip them."""
+    """Start the next phase. Reboot only when the last one touched the NPU, or when the next one needs the NPU and
+    buffers are still pinned: warm reboots sometimes hang this board in firmware where no watchdog reaches, so
+    CPU-only work never reboots. Pinned buffers only get in the way of an NPU load, so a CPU phase runs beside them."""
     if used_npu(prev):
         reboot_because("previous phase used the NPU")
-    if (pinned_mb() or 0) > 100:
+    nxt = next_mine(state["phase"])
+    if (pinned_mb() or 0) > 100 and nxt < len(PLAN) and used_npu(PLAN[nxt]):
         reboot_because("buffers left pinned")
-    # The last phase's CPU-only llama-server outlives execv: stop it (SIGTERM, it holds no NPU session)
+    stop_cpu_servers()
+    log({"event": "next phase without reboot", "pinned_mb": pinned_mb()})
+    os.execv("/usr/bin/python3", ["python3", __file__])
+
+
+def stop_cpu_servers():
+    """Stop llama-server processes that hold no NPU session (SIGTERM, then SIGKILL). The last phase's server
+    outlives execv. One that holds the NPU is never killed (fix 7): the board is rebooted instead."""
     subprocess.run(["pkill", "-TERM", "-x", "llama-server"])
     for _ in range(60):
         if not live_servers():
@@ -196,14 +205,22 @@ def next_phase(prev):
             os.kill(p, 9)
         time.sleep(10)
         if live_servers():
-            reboot_because(f"llama-server {stuck} survived SIGKILL")
+            # Stuck in the kernel. A reboot might hang the board, so stop the runner and leave it up for a person
+            log({"event": "runner stopped", "reason": f"llama-server {stuck} survived SIGKILL"})
+            subprocess.run(["systemctl", "disable", "veni-soak"])
+            os._exit(0)
         log({"event": "killed stuck CPU llama-server", "pids": stuck})
-    log({"event": "next phase without reboot", "pinned_mb": pinned_mb()})
-    os.execv("/usr/bin/python3", ["python3", __file__])
 
 
 def reset(reason):
     log({"event": "wedge", "reason": reason, **temps(), "pinned_mb": pinned_mb()})
+    if P is not None and not used_npu(P):
+        # A CPU-only phase never reboots: restart the server and resume the phase (code phases skip the task
+        # logged as a wedge). execv from a watchdog thread replaces the whole process.
+        stop_cpu_servers()
+        log({"event": "restart without reboot"})
+        time.sleep(30)
+        os.execv("/usr/bin/python3", ["python3", __file__])
     reboot()
 
 
