@@ -1294,6 +1294,8 @@
    "-np",
    "1",
    "--cache-ram",
+   "0",
+   "--reasoning-budget",
    "0"
   ],
   "watchdog": 1800,
@@ -1317,6 +1319,8 @@
    "-np",
    "1",
    "--cache-ram",
+   "0",
+   "--reasoning-budget",
    "0"
   ],
   "watchdog": 1800,
