@@ -1109,5 +1109,217 @@
    "0"
   ],
   "host": "VICI"
+ },
+ {
+  "name": "code.gemma-4-26b-a4b.cpu",
+  "kind": "code",
+  "hours": 24,
+  "file": "google_gemma-4-26B-A4B-it-Q2_K.gguf",
+  "url": "https://huggingface.co/bartowski/google_gemma-4-26B-A4B-it-GGUF/resolve/main/google_gemma-4-26B-A4B-it-Q2_K.gguf",
+  "llama": "/home/arduino/llama-cpu-b13683",
+  "dev": "cpu",
+  "ctx": 4096,
+  "server_args": [
+   "-np",
+   "1",
+   "--cache-ram",
+   "0"
+  ],
+  "watchdog": 1800,
+  "host": "VIDI"
+ },
+ {
+  "name": "code.multi.gemma-4-26b-a4b.cpu",
+  "kind": "code",
+  "hours": 72,
+  "langs": [
+   "go",
+   "rs",
+   "ts"
+  ],
+  "file": "google_gemma-4-26B-A4B-it-Q2_K.gguf",
+  "url": "https://huggingface.co/bartowski/google_gemma-4-26B-A4B-it-GGUF/resolve/main/google_gemma-4-26B-A4B-it-Q2_K.gguf",
+  "llama": "/home/arduino/llama-cpu-b13683",
+  "dev": "cpu",
+  "ctx": 4096,
+  "server_args": [
+   "-np",
+   "1",
+   "--cache-ram",
+   "0"
+  ],
+  "watchdog": 1800,
+  "host": "VIDI"
+ },
+ {
+  "name": "gemma-4-26b-a4b.cpu",
+  "hours": 12,
+  "file": "google_gemma-4-26B-A4B-it-Q2_K.gguf",
+  "url": "https://huggingface.co/bartowski/google_gemma-4-26B-A4B-it-GGUF/resolve/main/google_gemma-4-26B-A4B-it-Q2_K.gguf",
+  "llama": "/home/arduino/llama-cpu-b13683",
+  "dev": "cpu",
+  "ctx": 4096,
+  "server_args": [
+   "-np",
+   "1",
+   "--cache-ram",
+   "0"
+  ],
+  "host": "VIDI"
+ },
+ {
+  "name": "code.gemma-4-e4b.cpu",
+  "kind": "code",
+  "hours": 16,
+  "file": "gemma-4-E4B_q4_0-it.gguf",
+  "url": "https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf/resolve/main/gemma-4-E4B_q4_0-it.gguf",
+  "llama": "/home/arduino/llama-cpu-b13683",
+  "dev": "cpu",
+  "ctx": 4096,
+  "server_args": [
+   "-np",
+   "1",
+   "--cache-ram",
+   "0"
+  ],
+  "watchdog": 1800,
+  "host": "VICI"
+ },
+ {
+  "name": "code.multi.gemma-4-e4b.cpu",
+  "kind": "code",
+  "hours": 48,
+  "langs": [
+   "go",
+   "rs",
+   "ts"
+  ],
+  "file": "gemma-4-E4B_q4_0-it.gguf",
+  "url": "https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf/resolve/main/gemma-4-E4B_q4_0-it.gguf",
+  "llama": "/home/arduino/llama-cpu-b13683",
+  "dev": "cpu",
+  "ctx": 4096,
+  "server_args": [
+   "-np",
+   "1",
+   "--cache-ram",
+   "0"
+  ],
+  "watchdog": 1800,
+  "host": "VICI"
+ },
+ {
+  "name": "gemma-4-e4b.cpu",
+  "hours": 12,
+  "file": "gemma-4-E4B_q4_0-it.gguf",
+  "url": "https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf/resolve/main/gemma-4-E4B_q4_0-it.gguf",
+  "llama": "/home/arduino/llama-cpu-b13683",
+  "dev": "cpu",
+  "ctx": 4096,
+  "server_args": [
+   "-np",
+   "1",
+   "--cache-ram",
+   "0"
+  ],
+  "host": "VICI"
+ },
+ {
+  "name": "code.gemma-4-12b.cpu",
+  "kind": "code",
+  "hours": 24,
+  "file": "gemma-4-12b-it-qat-q4_0.gguf",
+  "url": "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/main/gemma-4-12b-it-qat-q4_0.gguf",
+  "llama": "/home/arduino/llama-cpu-b13683",
+  "dev": "cpu",
+  "ctx": 4096,
+  "server_args": [
+   "-np",
+   "1",
+   "--cache-ram",
+   "0"
+  ],
+  "watchdog": 1800,
+  "host": "VICI"
+ },
+ {
+  "name": "code.multi.gemma-4-12b.cpu",
+  "kind": "code",
+  "hours": 72,
+  "langs": [
+   "go",
+   "rs",
+   "ts"
+  ],
+  "file": "gemma-4-12b-it-qat-q4_0.gguf",
+  "url": "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/main/gemma-4-12b-it-qat-q4_0.gguf",
+  "llama": "/home/arduino/llama-cpu-b13683",
+  "dev": "cpu",
+  "ctx": 4096,
+  "server_args": [
+   "-np",
+   "1",
+   "--cache-ram",
+   "0"
+  ],
+  "watchdog": 1800,
+  "host": "VICI"
+ },
+ {
+  "name": "gemma-4-12b.cpu",
+  "hours": 12,
+  "file": "gemma-4-12b-it-qat-q4_0.gguf",
+  "url": "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/main/gemma-4-12b-it-qat-q4_0.gguf",
+  "llama": "/home/arduino/llama-cpu-b13683",
+  "dev": "cpu",
+  "ctx": 4096,
+  "server_args": [
+   "-np",
+   "1",
+   "--cache-ram",
+   "0"
+  ],
+  "host": "VICI"
+ },
+ {
+  "name": "code.glimmer-1.5-30b.cpu",
+  "kind": "code",
+  "hours": 48,
+  "file": "Muse-Glimmer-30B-Q2_K.gguf",
+  "url": "https://huggingface.co/bartowski/Muse-Glimmer-30B-GGUF/resolve/main/Muse-Glimmer-30B-Q2_K.gguf",
+  "llama": "/home/arduino/llama-cpu-b13683",
+  "dev": "cpu",
+  "ctx": 4096,
+  "server_args": [
+   "-np",
+   "1",
+   "--cache-ram",
+   "0"
+  ],
+  "watchdog": 1800,
+  "host": "VENI"
+ },
+ {
+  "name": "code.multi.glimmer-1.5-30b.cpu",
+  "kind": "code",
+  "hours": 120,
+  "langs": [
+   "go",
+   "rs",
+   "ts"
+  ],
+  "file": "Muse-Glimmer-30B-Q2_K.gguf",
+  "url": "https://huggingface.co/bartowski/Muse-Glimmer-30B-GGUF/resolve/main/Muse-Glimmer-30B-Q2_K.gguf",
+  "llama": "/home/arduino/llama-cpu-b13683",
+  "dev": "cpu",
+  "ctx": 4096,
+  "server_args": [
+   "-np",
+   "1",
+   "--cache-ram",
+   "0"
+  ],
+  "watchdog": 1800,
+  "host": "VENI"
  }
 ]

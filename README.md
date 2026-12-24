@@ -1058,8 +1058,12 @@ log, watchdog configuration and recovery procedure are in [docs/board-notes.md](
   multi-file coding. Aider Polyglot covers that for two models only (§4.12), each run once.
 - Stopped early on 12-15 when NPU work ended: the Qwen3.5-9B NPU soak (645 requests, 26 wedges). Qwen3.5-4B and 9B
   were then run on the CPU only (coding and 12 h soaks, 12-16/17, no reboots, no freezes).
-- The Adreno 623 GPU (Mesa Turnip Vulkan) is still untested: the GPU items ran before llama.cpp's Vulkan build
-  was installed on the board, so they failed without measuring anything and are left out of the tables.
+- The Adreno 623 GPU is not usable for LLMs. Tested on 2026-12-24 with llama.cpp b13683's official Vulkan build
+  (Mesa 25.2.8 Turnip, kernel 6.8.0-1089-qcom; the driver reports no integer dot product and no matrix cores):
+  LFM2.5-1.2B generates 0.7 t/s on the GPU against 31.7 t/s on the CPU with the same build (prompt 30 vs 116 t/s),
+  the same in Q4_0, Q8_0 and BF16. Qwen3-4B-2507 Q4_0 does not run at all: the GPU faulted 35 times in 10 s
+  (`a6xx_fault_detect_irq ... gpu fault`, `hangcheck recover`) and llama-bench failed with
+  `ggml_backend_sched_graph_compute_async failed`. The kernel recovered the GPU each time and the board stayed up.
 
 ## 7. Reproducibility
 
