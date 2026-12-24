@@ -1,7 +1,8 @@
 # QCS8300: warm reset hangs in firmware after cDSP/fastrpc use, and fastrpc leaks DMA-bufs on teardown
 
-**Where to file:** Qualcomm developer support case (QCS8300 / Dragonwing), or an issue on the
-qualcomm-linux kernel repo on GitHub. The fastrpc part also belongs on linux-arm-msm.
+**Filed:** 2026-12-17 as [qualcomm-linux/kernel#1664](https://github.com/qualcomm-linux/kernel/issues/1664)
+(warm reset hang) and [qualcomm/fastrpc#448](https://github.com/qualcomm/fastrpc/issues/448) (DMA-buf leak).
+The fastrpc part also belongs on linux-arm-msm.
 
 ---
 

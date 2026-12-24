@@ -11,6 +11,11 @@
 > TOPS with Qualcomm's own runtime (§4.7), and generation is capped by memory bandwidth, so the CPU is nearly as fast
 > as the NPU. CPU-only inference was stable (one board ran 6 days without a fault) but slow. If you want a box for
 > local LLMs, buy something else.
+>
+> Reported upstream on 2026-12-17: [qualcomm/fastrpc#448](https://github.com/qualcomm/fastrpc/issues/448)
+> (pinned DMA-buf leak after a wedged NPU session) and
+> [qualcomm-linux/kernel#1664](https://github.com/qualcomm-linux/kernel/issues/1664) (warm reset hangs after cDSP use).
+> The full reports are in [docs/bug-reports/](docs/bug-reports/).
 
 ## Abstract
 
