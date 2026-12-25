@@ -1323,7 +1323,19 @@
    "--reasoning-budget",
    "0"
   ],
-  "watchdog": 1800,
+  "watchdog": 3600,
   "host": "VENI"
+ },
+ {
+  "name": "qwen3.5-9b.npu.k1096",
+  "hours": 12,
+  "file": "Qwen3.5-9B-Q4_0.gguf",
+  "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/main/Qwen3.5-9B-Q4_0.gguf",
+  "llama": "/home/arduino/llama-npu-6db905f",
+  "server_args": [
+   "-np",
+   "1"
+  ],
+  "host": "VIDI"
  }
 ]

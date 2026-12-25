@@ -120,8 +120,16 @@ def reboot():
         stop_npu()
     except Exception as e:
         log({"event": "npu stop", "result": repr(e)})
-    for c in "sub":
-        open("/proc/sysrq-trigger", "w").write(c); time.sleep(2)
+    # Through systemd, not sysrq: systemd arms qcom_wdt with RebootWatchdogSec for the last stage of the reboot,
+    # so a warm reset that hangs in firmware bites back. That only works with RebootWatchdogSec at or below the
+    # driver's 32 s maximum: the boards had 2min, which systemd can't set, so the reboot was never covered
+    # (2026-12-25). sysrq "b" skips systemd and the watchdog with it. If the orderly reboot stalls (a process stuck
+    # on a wedged NPU), force it after 10 min.
+    subprocess.run(["systemctl", "reboot"])
+    time.sleep(600)
+    log({"event": "reboot stalled, forcing"})
+    os.sync()
+    subprocess.run(["systemctl", "reboot", "--force", "--force"])
 
 
 def cpu_bench_ticks():
