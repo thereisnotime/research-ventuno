@@ -2,7 +2,7 @@
 
 - **Hardware:** Arduino VENTUNO Q (Qualcomm QCS8300, Hexagon NPU, 16 GB LPDDR)
 - **Engines:** llama.cpp (Hexagon/HTP and CPU backends), Qualcomm Genie (QNN)
-- **Data collected:** 2026-11-08 to 2026-12-17 (main suite 11-08 to 11-18; coding, soaks and Aider to 12-17, on three boards from 11-29) · **Status:** complete for the models listed; see §6 for open items
+- **Data collected:** 2026-11-08 to 2026-12-24 (main suite 11-08 to 11-18; coding, soaks and Aider to 12-24, on three boards from 11-29) · **Status:** complete for the models listed; see §6 for open items
 
 > **Verdict: the VENTUNO Q is not usable for NPU inference without someone standing next to it.** Over five weeks on
 > three boards, llama.cpp's NPU path wedged at random on every model size, and the boards froze hard after NPU use
@@ -755,8 +755,10 @@ Table 9. Coding results, 41 tasks per variant.
 |---|---|---|---|---|---|---|---|---|---|
 | gpt-oss-20b (MXFP4) | llama.cpp CPU | **39 (95%)** | 37 ¹ | 32 | 27 | 0 | 7.0 | 0 | 93 |
 | Qwen3-30B-A3B-Instruct-2507 (MoE, Q2_K) | llama.cpp CPU | 37 (90%) | **39** | 28 | 25 | 1 | 6.1 | 0 ⁴ | 36 |
+| Gemma 4 26B-A4B (MoE, Q2_K) | llama.cpp CPU | 38 (93%) | 38 | 9 ¹¹ | 9 | 0 | 1.7 | 0 | 91 |
 | Qwen3-4B-Thinking-2507, 8k | llama.cpp CPU | 36 (88%) | **37** | **36** | **34** | 0 | 4.4 | 0 | 1062 |
 | Gemma 4 E4B | App Lab (NPU) | 36 (88%) | **37** | 27 | 24 | 0 | 6.2 | 0 ⁵ | 48 |
+| Gemma 4 E4B (QAT Q4_0) | llama.cpp CPU | 36 (88%) | **38** | 27 | 25 | 0 | 6.0 | 0 | 83 |
 | Ternary-Bonsai-2.5-27B (Q2_0) | llama.cpp CPU | 36 (88%) | **38** | 32 | 30 | 0 | 7.2 | 0 | 462 |
 | Qwen4-35B-A3B (IQ2_S) | llama.cpp CPU | 36 (88%) | **38** | 33 | 31 | 1 | **9.3** | 0 | 114 |
 | Qwen3-4B-2507 | llama.cpp NPU | 35 (85%) | 35 | 18 | 17 | 0 | 6.8 | 1 | 27 |
@@ -782,6 +784,8 @@ a freeze. ⁵ Its first attempts on Nov 15 failed to load (App Lab misconfigurat
 Nov 17 had no resets.
 ⁹ In 14 of its 41 self-test replies Qwen3.5-9B wrapped its asserts in a `def test_...()` function instead of
 writing them at the top level as asked, so they never ran and count as no tests; 5 more hit the reply limit.
+¹¹ Gemma 4 26B-A4B did the same in 31 of its 41 self-test replies: asserts inside `def test_...()`, called only
+under `if __name__ == "__main__":`, so the harness saw no tests. Its code was right (38 of 41 pass the hidden tests).
 
 - **gpt-oss-20b is the best coder on the board**, 39 of 41, on the CPU at about 8.5 t/s. It is a 21B MoE with
   3.6B active parameters, so it is fast for its size, but its 12 GB of weights leave little of the 15 GB RAM.
@@ -789,6 +793,10 @@ writing them at the top level as asked, so they never ran and count as no tests;
   work either: the locked 11.8 GB plus about 3 GB of repacked CPU weights ran the board out of memory at load,
   four times (once on 12-01, three times on 12-03). Its Python and Go/Rust/TypeScript rows were both produced
   with plain mmap (the Go/Rust/TypeScript run with the prompt RAM cache off as well), so they are comparable.
+- **Gemma 4 26B-A4B is second, 38 of 41 in Python**, at Q2_K (11 GB) on the CPU in about 1.5 min a task, and the
+  best of all models in Rust (33 of 39) and TypeScript (34 of 39, tied with Qwen3-30B-A3B). All four languages ran in about 12 hours on VIDI with no resets.
+  Gemma 4 E4B on the CPU (Google's QAT Q4_0 file) matches the same model on the NPU through App Lab in Python (36
+  of 41) and within a task or two in Go and Rust, at about 60% of its speed (83 s against 48 s a task).
 - **Qwen3-30B-A3B is the fast big model**: 37 of 41 in a median 36 s per task, 2.5 times faster than gpt-oss
   because only 3B of its 30B parameters are active per token. Its code passed the hidden tests on 39 of the
   self-test tasks, the best of any model, but it needs the 2-bit Q2_K quant to fit (10.4 GB).
@@ -837,10 +845,18 @@ Table 10. Go, Rust and TypeScript results.
 | gpt-oss-20b (MXFP4) | llama.cpp CPU | TypeScript | 33 of 39 (85%) | 36 | 16 | 35 | 0 | 5 | 106 |
 | gpt-oss-20b (MXFP4) | llama.cpp CPU | Go | 33 of 38 (87%) | 33 | 30 | 35 | 0 | 7 | 146 |
 | gpt-oss-20b (MXFP4) | llama.cpp CPU | Rust | 32 of 39 (82%) | 31 | 32 | 34 | 1 | 9 | 142 |
+| Gemma 4 26B-A4B (MoE, Q2_K) | llama.cpp CPU | Python (Table 9) | 38 of 41 (93%) | 38 | 9 | | 0 | | 91 |
+| Gemma 4 26B-A4B (MoE, Q2_K) | llama.cpp CPU | TypeScript | 34 of 39 (87%) | 34 | 28 | 38 | 1 | 3 | 75 |
+| Gemma 4 26B-A4B (MoE, Q2_K) | llama.cpp CPU | Go | 31 of 38 (82%) | 31 | 14 | 34 | 2 | 3 | 155 |
+| Gemma 4 26B-A4B (MoE, Q2_K) | llama.cpp CPU | Rust | 33 of 39 (85%) | 34 | 32 | 36 | 1 | 3 | 117 |
 | Gemma 4 E4B | App Lab (NPU) | Python (Table 9) | 36 of 41 (88%) | 37 | 27 | | 0 | | 48 |
 | Gemma 4 E4B | App Lab (NPU) | TypeScript | 33 of 39 (85%) | 33 | 21 | 36 | 2 | 4 | 49 |
 | Gemma 4 E4B | App Lab (NPU) | Go | 29 of 38 (76%) | 26 | 15 | 34 | 2 | 3 | 70 |
 | Gemma 4 E4B | App Lab (NPU) | Rust | 27 of 39 (69%) | 29 | 21 | 32 | 2 | 4 | 61 |
+| Gemma 4 E4B (QAT Q4_0) | llama.cpp CPU | Python (Table 9) | 36 of 41 (88%) | 38 | 27 | | 0 | | 83 |
+| Gemma 4 E4B (QAT Q4_0) | llama.cpp CPU | TypeScript | 32 of 39 (82%) | 32 | 26 | 35 | 4 | 3 | 85 |
+| Gemma 4 E4B (QAT Q4_0) | llama.cpp CPU | Go | 28 of 38 (74%) | 26 | 12 | 33 | 1 | 5 | 128 |
+| Gemma 4 E4B (QAT Q4_0) | llama.cpp CPU | Rust | 28 of 39 (72%) | 26 | 21 | 32 | 2 | 7 | 111 |
 | Qwen3-30B-A3B-Instruct-2507 (Q2_K) | llama.cpp CPU | Python (Table 9) | 37 of 41 (90%) | 39 | 28 | | 1 | | 36 |
 | Qwen3-30B-A3B-Instruct-2507 (Q2_K) | llama.cpp CPU | TypeScript | 34 of 39 (87%) | 32 | 26 | 39 | 3 | 0 | 29 |
 | Qwen3-30B-A3B-Instruct-2507 (Q2_K) | llama.cpp CPU | Go | 29 of 38 (76%) | 31 | 24 | 35 | 2 | 0 | 70 |
