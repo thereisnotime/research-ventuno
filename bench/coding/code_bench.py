@@ -152,7 +152,10 @@ def chat(port, model, engine, prompt, max_tokens, thinking=False):
     req = urllib.request.Request(f"http://127.0.0.1:{port}/v1/chat/completions", json.dumps(body).encode(),
                                  {"Content-Type": "application/json"})
     out, n = [], 0
-    with urllib.request.urlopen(req, timeout=300) as r:
+    # Per socket read, not the whole reply. Glimmer 30B on the CPU reads prompts at ~1.2 t/s and sends nothing until
+    # it is done, so a 400-token Go prompt sits silent for over 300 s (VENI 2026-12-25). Hangs are caught by the
+    # phase watchdog in soak.py, which this must not undercut.
+    with urllib.request.urlopen(req, timeout=1800) as r:
         for line in r:
             line = line.decode().strip()
             if not line.startswith("data:") or line == "data: [DONE]":
