@@ -16,6 +16,10 @@
 > (pinned DMA-buf leak after a wedged NPU session) and
 > [qualcomm-linux/kernel#1664](https://github.com/qualcomm-linux/kernel/issues/1664) (warm reset hangs after cDSP use).
 > The full reports are in [docs/bug-reports/](docs/bug-reports/).
+>
+> **Update 2026-12-25:** with the newer kernel `6.8.0-1096-qcom` and a newer llama.cpp, the leak after a kill is
+> gone, a 12-hour Qwen3.5-9B NPU soak ran without a wedge (the same run wedged 26 times on 1089) and reboots with
+> the NPU busy came back cleanly. That is one board and one model so far; the reruns are in progress (§5, §6).
 
 ## Abstract
 
@@ -706,6 +710,7 @@ Table 8b. 12-hour soaks, one per engine.
 | Qwen3.5-4B, llama.cpp CPU ² | 1159 | 0 | **0** | 7.9 (1.2–8.2) | 165/165 | 41–55 | 4604 | 35 / 278 s |
 | Gemma 4 26B-A4B (Q2_K), llama.cpp CPU | 933 | 0 | **0** | 6.3 (4.5–7.2) | 133/133 | 35–40 | 0 | 44 / 95 s |
 | Gemma 4 E4B (QAT Q4_0), llama.cpp CPU | 1094 | 0 | **0** | 6.9 (4.0–7.6) | 156/156 | 42–46 | 0 | 37 / 78 s |
+| Qwen3.5-9B, llama.cpp NPU, kernel 1096 ³ | 1293 | 0 | **0** | 8.2 (8.0–8.4) | 184/184 | 38–41 | 5908 | 31 / 48 s |
 
 - **None of the three froze** and none slowed down: the average of the last 100 long answers is within about 1% of
   the first 100 in every run, and pinned NPU memory stayed flat (no leak).
@@ -724,6 +729,10 @@ Table 8b. 12-hour soaks, one per engine.
 - Both Gemma 4 soaks on the CPU (2026-12-24/25, VIDI and VICI) also went straight on from their coding runs, with
   no freeze, no failed request and every tool call made. E4B on the CPU averages 6.9 t/s against 9.6 for the same
   model on the NPU through App Lab.
+- ³ Rerun on VIDI (2026-12-25) with kernel `6.8.0-1096-qcom` (#102, built 2026-12-10, with its own DTB) and
+  llama.cpp `6db905f`, which includes the Hexagon backend fix `f76d439`. The same model and settings on 1089 with
+  build `b12244` wedged 26 times in 645 requests (12-15, §6). Two things changed at once, so the run does not say
+  which one fixed the wedges. The pinned 5908 MB is the loaded model, not a leak: it stayed flat for 12 hours.
 
 ### 4.12 Coding test
 
@@ -1042,6 +1051,12 @@ configuration in [docs/stability-fixes.md](docs/stability-fixes.md).
   needs a reboot after every wedge, and that reboot is what hangs. The board's PMIC (PMK8350) watchdog, which could
   reset it from outside, is not described in the device tree and not supported by the kernel driver. CPU-only runs
   need no reboots and never hung. After 12-15 all NPU work was stopped; the remaining runs are CPU-only.
+- **Kernel 1096 (2026-12-25, one board so far).** On VIDI with `6.8.0-1096-qcom` and llama.cpp `6db905f`:
+  a killed llama-server released its 5.9 GB of pinned DMA buffers within 10 s (about 1 MB left), the Qwen3.5-9B
+  NPU soak ran 12 hours without a wedge (Table 8b), and three `systemctl reboot`s, two of them with the NPU
+  mid-request, came back in 58-63 s. The earlier watchdog setting (`RebootWatchdogSec=2min`) was above the
+  Qualcomm watchdog's 32 s maximum, which is likely why it never fired; it is now 30 s. The NPU reruns on 1096
+  are in progress (§6).
 - Genie (Qwen3-4B) and App Lab (Gemma 4 E4B) each ran a 12-hour soak without a freeze, as did LFM2-8B-A1B on the
   CPU (Table 8b).
 - The big CPU models are limited by RAM, not the NPU: gpt-oss-20b with its weights locked in RAM (`mmap+mlock`) ran
@@ -1082,6 +1097,9 @@ log, watchdog configuration and recovery procedure are in [docs/board-notes.md](
   was stopped halfway on purpose.
 - The coding test is HumanEval-sized and likely contaminated (§4.12). It ranks models but says little about real,
   multi-file coding. Aider Polyglot covers that for two models only (§4.12), each run once.
+- NPU reruns on kernel 1096 (from 12-26, VIDI): Qwen3.5-4B soak, Qwen3.5-9B and 4B coding (Python, then
+  Go/Rust/TypeScript) and the Qwen3-4B soak. Until they finish, the NPU results elsewhere in this report are from
+  kernel 1089.
 - Stopped early on 12-15 when NPU work ended: the Qwen3.5-9B NPU soak (645 requests, 26 wedges). Qwen3.5-4B and 9B
   were then run on the CPU only (coding and 12 h soaks, 12-16/17, no reboots, no freezes).
 - The Adreno 623 GPU is not usable for LLMs. Tested on 2026-12-24 with llama.cpp b13683's official Vulkan build

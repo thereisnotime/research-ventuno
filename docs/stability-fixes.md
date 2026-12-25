@@ -32,6 +32,7 @@ without someone pressing the power button. See [§5 of the README](../README.md#
 | 15 | apt's needrestart restarted the runner mid-phase; on the NPU the reload then failed and the phase was skipped | Exclude `veni-soak`/`veni-bench` from needrestart | apt config | ✅ no restarts since 12-03 |
 | 16 | gpt-oss-20b with `mmap+mlock` ran the 16 GB board out of memory at load | Load it with plain mmap and `--cache-ram 0`; runner `MemoryMax` raised from 13G to 13.5G | Runner, systemd | ✅ 232 tasks in 11.8 h, no OOM |
 | 17 | An NPU wedge during an Aider serve phase went unnoticed for 25 h because `/health` kept answering | Serve phases also poll `/slots` and reset the board after 10 min busy with no prompt or decode progress | Runner | ✅ deployed 12-08, no wedge since to trigger it |
+| 18 | Wedges, the pinned-memory leak after a kill and hung reboots (items 2, 5-8) | Kernel `6.8.0-1096-qcom` with its DTB, llama.cpp `6db905f`, `RebootWatchdogSec=30s` (was 2 min, above the 32 s hardware maximum), reboots through systemd again | Kernel, llama.cpp, systemd | ✅ on VIDI: 1293 NPU requests, 0 wedges; leak freed within 10 s of a kill; 3 clean reboots, 2 with the NPU busy |
 
 ## 1. NPU firmware regression
 
@@ -310,3 +311,21 @@ prompt.
 - **Splitting 8B models between NPU and CPU** (`-ngl` below the layer count): 28 NPU layers crashed, 20 worked at
   0.89 t/s; see [§4.9](../README.md#49-combination-tests).
 - **Speculative decoding with 8-token drafts** made the server hang and crash mid-test.
+
+## 18. Kernel 1096 (2026-12-25)
+
+- **Symptom:** items 2 and 5-8. The NPU wedged at random, a killed llama-server left 5-6 GB of DMA buffers pinned
+  until reboot, and the reboot after NPU use could hang the board.
+- **Change:** on VIDI, installed `linux-image-6.8.0-1096-qcom` (6.8.0-1096.102), wrote its combined DTB to `dtb_a`
+  (the 1089 DTB is kept as a backup on the board) and pinned it in `/etc/default/grub.d/98-zone10-kernel.cfg`. The
+  1096 device tree drops `compute-cb@9`. llama.cpp `6db905f` (includes Hexagon fix `f76d439`).
+  `/etc/systemd/system.conf.d/10-watchdog.conf` now sets `RuntimeWatchdogSec=30s` and `RebootWatchdogSec=30s`:
+  the Qualcomm watchdog accepts at most 32 s, so the earlier `RebootWatchdogSec=2min` was likely never armed. The
+  runner reboots with `systemctl reboot` again and forces the reboot only if that stalls for 10 minutes.
+- **Seen working:** `kill -9` mid-request freed the pinned buffers within 10 s (about 1 MB in 9 objects left). The
+  Qwen3.5-9B NPU soak ran 12 h, 1293 requests, no wedge (26 in 645 on 1089 with build `b12244`). Three watched
+  `systemctl reboot`s, two with llama-server mid-request on the NPU, were back in 58-63 s with all remoteprocs
+  running.
+- **Not yet known:** whether the kernel or the llama.cpp build stopped the wedges, and whether VENI and VICI behave
+  the same. The fastrpc user library still logs errors at load and exit (`0x8000043e`, `0x80000414`, `0x14`) that
+  do not affect requests.
