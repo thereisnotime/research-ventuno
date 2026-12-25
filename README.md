@@ -704,6 +704,8 @@ Table 8b. 12-hour soaks, one per engine.
 | Qwen4-35B-A3B, llama.cpp CPU ¹ | 645 | 0 | **0** | 4.6 (2.9–5.3) | 25/92 | 35–47 | 0 | 65 / 146 s |
 | Qwen3.5-9B, llama.cpp CPU | 705 | 0 | **0** | 4.6 (1.9–4.7) | 100/100 | 36–49 | 0 | 59 / 147 s |
 | Qwen3.5-4B, llama.cpp CPU ² | 1159 | 0 | **0** | 7.9 (1.2–8.2) | 165/165 | 41–55 | 4604 | 35 / 278 s |
+| Gemma 4 26B-A4B (Q2_K), llama.cpp CPU | 933 | 0 | **0** | 6.3 (4.5–7.2) | 133/133 | 35–40 | 0 | 44 / 95 s |
+| Gemma 4 E4B (QAT Q4_0), llama.cpp CPU | 1094 | 0 | **0** | 6.9 (4.0–7.6) | 156/156 | 42–46 | 0 | 37 / 78 s |
 
 - **None of the three froze** and none slowed down: the average of the last 100 long answers is within about 1% of
   the first 100 in every run, and pinned NPU memory stayed flat (no leak).
@@ -719,6 +721,9 @@ Table 8b. 12-hour soaks, one per engine.
 - ² Qwen3.5-4B ran on VICI next to 4.6 GB of NPU buffers left pinned by an earlier killed NPU run, which only a
   reboot frees (§5). It ran on the CPU only and the pinned amount didn't change. Both Qwen3.5 soaks (2026-12-17)
   went straight on from their coding runs without a reboot.
+- Both Gemma 4 soaks on the CPU (2026-12-24/25, VIDI and VICI) also went straight on from their coding runs, with
+  no freeze, no failed request and every tool call made. E4B on the CPU averages 6.9 t/s against 9.6 for the same
+  model on the NPU through App Lab.
 
 ### 4.12 Coding test
 
