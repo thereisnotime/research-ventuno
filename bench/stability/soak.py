@@ -212,7 +212,11 @@ def stop_cpu_servers():
         log({"event": "killed stuck CPU llama-server", "pids": stuck})
 
 
+RESETTING = threading.Event()
+
+
 def reset(reason):
+    RESETTING.set()
     log({"event": "wedge", "reason": reason, **temps(), "pinned_mb": pinned_mb()})
     if P is not None and not used_npu(P):
         # A CPU-only phase never reboots: restart the server and resume the phase (code phases skip the task
@@ -367,6 +371,8 @@ if P.get("kind") == "code":
         dog[0] = threading.Timer(P.get("watchdog", 420), fire); dog[0].daemon = True; dog[0].start()
 
     def row(r):
+        if RESETTING.is_set():
+            return
         dog[0].cancel(); log(r); arm()
 
     arm()
@@ -377,6 +383,14 @@ if P.get("kind") == "code":
         # App Lab answers /health before its model has loaded, and reports a failed load as HTTP 500 on the first request
         dog[0].cancel()
         load_failed(f"HTTP {e.code} from the server: {e.read()[:200].decode(errors='replace')}")
+    except Exception:
+        # The watchdog thread is restarting the server (CPU phase): the request in flight ends with a short reply
+        # or "connection refused" during its 30 s wait, which used to kill this process first (VENI 2026-12-25).
+        # Wait for its execv instead.
+        if not RESETTING.is_set():
+            raise
+    while RESETTING.is_set():
+        time.sleep(60)
     dog[0].cancel()
     state["deadline"] = 0; save_state()
     os.execv("/usr/bin/python3", ["python3", __file__])
