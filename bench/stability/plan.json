@@ -1435,7 +1435,7 @@
   "url": "https://huggingface.co/bartowski/Muse-Glimmer-30B-GGUF/resolve/main/Muse-Glimmer-30B-Q2_K.gguf",
   "llama": "/home/arduino/llama-cpu-b13683",
   "dev": "cpu",
-  "ctx": 4096,
+  "ctx": 6144,
   "server_args": [
    "-np",
    "1",
