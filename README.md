@@ -1111,8 +1111,8 @@ log, watchdog configuration and recovery procedure are in [docs/board-notes.md](
   was stopped halfway on purpose.
 - The coding test is HumanEval-sized and likely contaminated (§4.12). It ranks models but says little about real,
   multi-file coding. Aider Polyglot covers that for two models only (§4.12), each run once.
-- NPU reruns on kernel 1096 (from 12-26, VIDI): Qwen3.5-4B soak, Qwen3.5-9B and 4B coding (Python, then
-  Go/Rust/TypeScript) and the Qwen3-4B soak. Until they finish, the NPU results elsewhere in this report are from
+- NPU reruns on kernel 1096 (from 12-26, VIDI, and VICI moved to 1096 the same day): Qwen3.5-4B soak, Qwen3.5-9B
+  and 4B coding (Python, then Go/Rust/TypeScript) and the Qwen3-4B soak. Until they finish, the NPU results elsewhere in this report are from
   kernel 1089.
 - Stopped early on 12-15 when NPU work ended: the Qwen3.5-9B NPU soak (645 requests, 26 wedges). Qwen3.5-4B and 9B
   were then run on the CPU only (coding and 12 h soaks, 12-16/17, no reboots, no freezes).

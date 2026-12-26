@@ -1422,7 +1422,7 @@
    "-np",
    "1"
   ],
-  "host": "VIDI"
+  "host": "VICI"
  },
  {
   "name": "code.multi.glimmer-1.5-30b.cpu.goself-r2",
