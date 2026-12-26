@@ -318,9 +318,11 @@ prompt.
   until reboot, and the reboot after NPU use could hang the board.
 - **Change:** on VIDI, installed `linux-image-6.8.0-1096-qcom` (6.8.0-1096.102), wrote its combined DTB to `dtb_a`
   (the 1089 DTB is kept as a backup on the board) and pinned it in `/etc/default/grub.d/98-zone10-kernel.cfg`. The
-  1096 device tree drops `compute-cb@9`. llama.cpp `6db905f` (includes Hexagon fix `f76d439`).
+  1096 device tree drops `compute-cb@9`, and the kernel carries "misc: fastrpc: fix context leak and hang on
+  signal-interrupted invoke". llama.cpp `6db905f` (includes the Hexagon dspqueue retry fix `f76d439`).
   `/etc/systemd/system.conf.d/10-watchdog.conf` now sets `RuntimeWatchdogSec=30s` and `RebootWatchdogSec=30s`:
-  the Qualcomm watchdog accepts at most 32 s, so the earlier `RebootWatchdogSec=2min` was likely never armed. The
+  the Qualcomm watchdog accepts at most 32 s, so the earlier `RebootWatchdogSec=2min` could not be applied. It only
+  covers systemd's own reboots, so it does not explain the missed sysrq hangs in item 4. The
   runner reboots with `systemctl reboot` again and forces the reboot only if that stalls for 10 minutes.
 - **Seen working:** `kill -9` mid-request freed the pinned buffers within 10 s (about 1 MB in 9 objects left). The
   Qwen3.5-9B NPU soak ran 12 h, 1293 requests, no wedge (26 in 645 on 1089 with build `b12244`). Three watched

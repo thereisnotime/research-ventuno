@@ -730,7 +730,7 @@ Table 8b. 12-hour soaks, one per engine.
   no freeze, no failed request and every tool call made. E4B on the CPU averages 6.9 t/s against 9.6 for the same
   model on the NPU through App Lab.
 - ³ Rerun on VIDI (2026-12-25) with kernel `6.8.0-1096-qcom` (#102, built 2026-12-10, with its own DTB) and
-  llama.cpp `6db905f`, which includes the Hexagon backend fix `f76d439`. The same model and settings on 1089 with
+  llama.cpp `6db905f`, which includes the Hexagon dspqueue retry fix `f76d439`. The same model and settings on 1089 with
   build `b12244` wedged 26 times in 645 requests (12-15, §6). Two things changed at once, so the run does not say
   which one fixed the wedges. The pinned 5908 MB is the loaded model, not a leak: it stayed flat for 12 hours.
 
@@ -1054,9 +1054,11 @@ configuration in [docs/stability-fixes.md](docs/stability-fixes.md).
 - **Kernel 1096 (2026-12-25, one board so far).** On VIDI with `6.8.0-1096-qcom` and llama.cpp `6db905f`:
   a killed llama-server released its 5.9 GB of pinned DMA buffers within 10 s (about 1 MB left), the Qwen3.5-9B
   NPU soak ran 12 hours without a wedge (Table 8b), and three `systemctl reboot`s, two of them with the NPU
-  mid-request, came back in 58-63 s. The earlier watchdog setting (`RebootWatchdogSec=2min`) was above the
-  Qualcomm watchdog's 32 s maximum, which is likely why it never fired; it is now 30 s. The NPU reruns on 1096
-  are in progress (§6).
+  mid-request, came back in 58-63 s. 1096 carries the fastrpc patch "fix context leak and hang on
+  signal-interrupted invoke" and drops FastRPC compute CB9 from the QCS8300 device tree. `RebootWatchdogSec` was
+  2 min, above the Qualcomm watchdog's 32 s maximum, and is now 30 s. That setting only covers systemd's own
+  reboots, so it does not explain why the watchdog missed the December hangs, which were sysrq reboots. The NPU
+  reruns on 1096 are in progress (§6).
 - Genie (Qwen3-4B) and App Lab (Gemma 4 E4B) each ran a 12-hour soak without a freeze, as did LFM2-8B-A1B on the
   CPU (Table 8b).
 - The big CPU models are limited by RAM, not the NPU: gpt-oss-20b with its weights locked in RAM (`mmap+mlock`) ran
