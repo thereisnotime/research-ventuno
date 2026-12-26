@@ -17,9 +17,11 @@
 > [qualcomm-linux/kernel#1664](https://github.com/qualcomm-linux/kernel/issues/1664) (warm reset hangs after cDSP use).
 > The full reports are in [docs/bug-reports/](docs/bug-reports/).
 >
-> **Update 2026-12-25:** with the newer kernel `6.8.0-1096-qcom` and a newer llama.cpp, the leak after a kill is
-> gone, a 12-hour Qwen3.5-9B NPU soak ran without a wedge (the same run wedged 26 times on 1089) and reboots with
-> the NPU busy came back cleanly. That is one board and one model so far; the reruns are in progress (§5, §6).
+> **Update 2026-12-26:** with the newer kernel `6.8.0-1096-qcom` and a newer llama.cpp, the leak after a kill is
+> gone and the NPU reruns finished on two boards without a single wedge: three soaks (Qwen3.5-9B wedged 26 times
+> in the same run on 1089, Qwen3-4B-2507 froze twice) and 628 coding tasks, with about a dozen reboots that all
+> came back on their own. If you have a VENTUNO Q, move to 1096 first. Two days is not five weeks, so treat the
+> verdict above as "unusable on 1089, looking fixed on 1096" (§5).
 
 ## Abstract
 
@@ -712,6 +714,8 @@ Table 8b. 12-hour soaks, one per engine.
 | Gemma 4 E4B (QAT Q4_0), llama.cpp CPU | 1094 | 0 | **0** | 6.9 (4.0–7.6) | 156/156 | 42–46 | 0 | 37 / 78 s |
 | Gemma 4 12B (QAT Q4_0), llama.cpp CPU | 451 | 0 | **0** | 3.1 (2.3–3.4) | 64/64 | 43–46 | 1 | 94 / 135 s |
 | Qwen3.5-9B, llama.cpp NPU, kernel 1096 ³ | 1293 | 0 | **0** | 8.2 (8.0–8.4) | 184/184 | 38–41 | 5908 | 31 / 48 s |
+| Qwen3.5-4B, llama.cpp NPU, kernel 1096 ³ | 2119 | 0 | **0** | 14.2 (13.8–14.7) | 302/302 | 37–41 | 3591 | 18 / 28 s |
+| Qwen3-4B-2507, llama.cpp NPU, kernel 1096 ³ | 796 ⁴ | 0 | **0** | 15.5 (14.9–16.4) | 113/113 | 36–42 | 3566 | 16 / 26 s |
 
 - **None of the three froze** and none slowed down: the average of the last 100 long answers is within about 1% of
   the first 100 in every run, and pinned NPU memory stayed flat (no leak).
@@ -734,6 +738,10 @@ Table 8b. 12-hour soaks, one per engine.
   llama.cpp `6db905f`, which includes the Hexagon dspqueue retry fix `f76d439`. The same model and settings on 1089 with
   build `b12244` wedged 26 times in 645 requests (12-15, §6). Two things changed at once, so the run does not say
   which one fixed the wedges. The pinned 5908 MB is the loaded model, not a leak: it stayed flat for 12 hours.
+  Qwen3.5-4B (12-26) and Qwen3-4B-2507 (12-26) followed on the same board and setup, each after a `systemctl
+  reboot`: no wedge either, and pinned memory flat for the whole run. Qwen3-4B-2507 is the run that froze twice
+  on 1089 (first row); on 1096 it also generates faster (15.5 against 11.1 t/s), which is the newer llama.cpp.
+- ⁴ The Qwen3-4B-2507 soak on 1096 was planned at 4 hours, not 12, to leave board time for the coding reruns.
 
 ### 4.12 Coding test
 
@@ -780,11 +788,13 @@ Table 9. Coding results, 41 tasks per variant.
 | Qwen3-4B-2507 | llama.cpp NPU | 35 (85%) | 35 | 18 | 17 | 0 | 6.8 | 1 | 27 |
 | Granite 4.2 3B, 8k | llama.cpp CPU | 34 (83%) | 34 | 29 | 30 | 1 | 6.3 | 0 | 203 |
 | Qwen3.5-9B (Q4_0) | llama.cpp CPU | 34 (83%) | **37** | 16 ⁹ | 15 | 0 | 4.4 | 0 | 84 |
+| Qwen3.5-9B (Q4_0), kernel 1096 | llama.cpp NPU | 34 (83%) | 34 | 12 | 13 | 0 | 4.3 | 0 ¹³ | 46 |
 | DeepSeek-Coder-V2-Lite (MoE) | llama.cpp CPU | 34 (83%) | 32 of 39 ² | 11 | 13 | 0 | 4.6 | 2 | 43 |
 | Qwen2.5-Coder-7B | llama.cpp NPU | 34 (83%) | 32 | 22 | 21 | 0 | 5.8 | **11** | 31 |
 | Granite 4.2 3B | llama.cpp CPU | 33 (80%) | 29 | 26 | 27 | 1 | 5.5 | 0 | 203 |
 | FrogNano-4B | llama.cpp NPU | 33 (80%) | 33 | 27 | 25 | 3 | 6.0 | 0 | 36 |
 | Qwen3-4B-2507 | Genie | 33 (80%) | 31 | 21 | 18 | 1 | 5.9 | 0 | 18 |
+| Qwen3.5-4B (Q4_0), kernel 1096 | llama.cpp NPU | 33 (80%) | 31 | 27 | 24 | 2 | 5.7 | 0 ¹³ | 26 |
 | Qwen3.5-4B (Q4_0) | llama.cpp CPU | 32 (78%) | 32 | 27 | 24 | 2 | 5.2 | 0 | 52 |
 | Qwen2.5-Coder-3B | llama.cpp NPU | 30 (73%) | 33 | 15 | 13 | 0 | 6.6 | **10** | 18 |
 | LFM2-8B-A1B (MoE) | llama.cpp CPU | 29 (71%) | 31 | 17 | 15 | 1 | 4.7 | 0 | 13 |
@@ -804,6 +814,9 @@ writing them at the top level as asked, so they never ran and count as no tests;
 under `if __name__ == "__main__":`, so the harness saw no tests. Its code was right (38 of 41 pass the hidden tests).
 ¹² Gemma 4 12B wrapped its asserts in `def test_...()` in 34 of 41 self-test replies, like the 26B, so its own-test
 columns are low for the same reason.
+¹³ NPU reruns on kernel `6.8.0-1096-qcom` with llama.cpp `6db905f` (VIDI, 12-26), with a `systemctl reboot` after
+each run. No wedges and no resets. On 1089 these two models were not run on the NPU for coding. Qwen3.5-9B wrapped
+its asserts in `def test_...()` in 17 of 41 self-test replies, as it did on the CPU (⁹).
 
 - **gpt-oss-20b is the best coder on the board**, 39 of 41, on the CPU at about 8.5 t/s. It is a 21B MoE with
   3.6B active parameters, so it is fast for its size, but its 12 GB of weights leave little of the 15 GB RAM.
@@ -899,10 +912,18 @@ Table 10. Go, Rust and TypeScript results.
 | Qwen3.5-9B (Q4_0) | llama.cpp CPU | TypeScript | 30 of 39 (77%) | 30 | 27 | 38 | 1 | 0 | 67 |
 | Qwen3.5-9B (Q4_0) | llama.cpp CPU | Go | 27 of 38 (71%) | 29 | 18 | 31 | 2 | 6 | 154 |
 | Qwen3.5-9B (Q4_0) | llama.cpp CPU | Rust | 29 of 39 (74%) | 28 | 23 | 34 | 1 | 6 | 111 |
+| Qwen3.5-9B (Q4_0), kernel 1096 ¹³ | llama.cpp NPU | Python (Table 9) | 34 of 41 (83%) | 34 | 12 | | 0 | | 46 |
+| Qwen3.5-9B (Q4_0), kernel 1096 ¹³ | llama.cpp NPU | TypeScript | 30 of 39 (77%) | 30 | 27 | 39 | 1 | 1 | 30 |
+| Qwen3.5-9B (Q4_0), kernel 1096 ¹³ | llama.cpp NPU | Go | 29 of 38 (76%) | 31 | 17 | 33 | 1 | 7 | 82 |
+| Qwen3.5-9B (Q4_0), kernel 1096 ¹³ | llama.cpp NPU | Rust | 28 of 39 (72%) | 28 | 23 | 32 | 1 | 4 | 50 |
 | Qwen3.5-4B (Q4_0) | llama.cpp CPU | Python (Table 9) | 32 of 41 (78%) | 32 | 27 | | 2 | | 52 |
 | Qwen3.5-4B (Q4_0) | llama.cpp CPU | TypeScript | 29 of 39 (74%) | 28 | 25 | 37 | 3 | 3 | 38 |
 | Qwen3.5-4B (Q4_0) | llama.cpp CPU | Go | 26 of 38 (68%) | 21 | 0 ¹⁰ | 29 | 0 | 4 | 64 |
 | Qwen3.5-4B (Q4_0) | llama.cpp CPU | Rust | 25 of 39 (64%) | 22 | 17 | 30 | 1 | 4 | 54 |
+| Qwen3.5-4B (Q4_0), kernel 1096 ¹³ | llama.cpp NPU | Python (Table 9) | 33 of 41 (80%) | 31 | 27 | | 2 | | 26 |
+| Qwen3.5-4B (Q4_0), kernel 1096 ¹³ | llama.cpp NPU | TypeScript | 28 of 39 (72%) | 32 | 22 | 38 | 1 | 2 | 17 |
+| Qwen3.5-4B (Q4_0), kernel 1096 ¹³ | llama.cpp NPU | Go | 25 of 38 (66%) | 23 | 4 | 30 | 1 | 6 | 34 |
+| Qwen3.5-4B (Q4_0), kernel 1096 ¹³ | llama.cpp NPU | Rust | 26 of 39 (67%) | 24 | 22 | 30 | 2 | 3 | 25 |
 | Qwen3-4B-2507 | llama.cpp NPU | Python (Table 9) | 35 of 41 (85%) | 35 | 18 | | 0 | | 27 |
 | Qwen3-4B-2507 | llama.cpp NPU | TypeScript | 30 of 39 (77%) | 31 | 20 | 36 | 2 | 0 | 16 |
 | Qwen3-4B-2507 | llama.cpp NPU | Go | 30 of 38 (79%) | 30 | 20 | 38 | 1 | 1 | 43 |
@@ -952,6 +973,8 @@ Table 10. Go, Rust and TypeScript results.
 half on VICI, merged before grading. Go and Rust ran on VENI. All three boards have the same kernel, firmware and
 llama.cpp build.
 ¹⁰ 26 of its 38 Go test programs have no `func main`, so they don't build and count as failing.
+¹³ Kernel `6.8.0-1096-qcom`, llama.cpp `6db905f` (Hexagon fix `f76d439`): the 9B on VIDI, the 4B on VICI, 12-26. No
+wedges and no resets in 464 tasks.
 
 ![Coding by language](docs/figures/coding-languages.svg)
 
@@ -1018,6 +1041,11 @@ Runs added on 2026-11-29 to 12-04, split over three boards (VENI, VIDI, VICI):
   comments, which ended the code block early in 21 replies and scored its Rust at 26 of 39 instead of 32. Fences
   now count only at the start of a line. Of the other runs only one FrogNano TypeScript reply parses differently,
   so the older rows in this table are unchanged.
+- **Qwen3.5 on the NPU with kernel 1096 (12-26)** scores within 5 points of the same models on the CPU in
+  every language (9B: 83 / 77 / 76 / 72% in Python / TypeScript / Go / Rust; 4B: 80 / 72 / 66 / 67%) and takes
+  about half the time per task (9B: 30 to 82 s against 67 to 154 s). The 4B's Go own test programs pass only 4
+  times out of 38, close to the CPU run's 0. All 628 tasks (164 in Python, 464 in the other three languages) ran
+  with no wedge and no reset, where Qwen2.5-Coder-7B froze the NPU 16 times on kernel 1089.
 
 **Aider Polyglot.** The first attempt produced no results. Qwen3-30B-A3B (CPU, VIDI, phases 46 and 48, 11-30 to 12-06) and Qwen3-4B (NPU,
 VICI, phase 47, 11-30 to 12-06) were served by the boards for Aider, which ran on a separate workstation
@@ -1063,14 +1091,18 @@ configuration in [docs/stability-fixes.md](docs/stability-fixes.md).
   needs a reboot after every wedge, and that reboot is what hangs. The board's PMIC (PMK8350) watchdog, which could
   reset it from outside, is not described in the device tree and not supported by the kernel driver. CPU-only runs
   need no reboots and never hung. After 12-15 all NPU work was stopped; the remaining runs are CPU-only.
-- **Kernel 1096 (2026-12-25, one board so far).** On VIDI with `6.8.0-1096-qcom` and llama.cpp `6db905f`:
+- **Kernel 1096 (2026-12-25/26, two boards).** On VIDI with `6.8.0-1096-qcom` and llama.cpp `6db905f`:
   a killed llama-server released its 5.9 GB of pinned DMA buffers within 10 s (about 1 MB left), the Qwen3.5-9B
   NPU soak ran 12 hours without a wedge (Table 8b), and three `systemctl reboot`s, two of them with the NPU
   mid-request, came back in 58-63 s. 1096 carries the fastrpc patch "fix context leak and hang on
   signal-interrupted invoke" and drops FastRPC compute CB9 from the QCS8300 device tree. `RebootWatchdogSec` was
   2 min, above the Qualcomm watchdog's 32 s maximum, and is now 30 s. That setting only covers systemd's own
-  reboots, so it does not explain why the watchdog missed the December hangs, which were sysrq reboots. The NPU
-  reruns on 1096 are in progress (§6).
+  reboots, so it does not explain why the watchdog missed the December hangs, which were sysrq reboots. The full
+  NPU rerun set then ran on 1096 on VIDI and VICI (12-25 to 12-26): three soaks (Qwen3.5-9B, Qwen3.5-4B,
+  Qwen3-4B-2507; Table 8b) and Qwen3.5-9B and 4B coding in four languages (Tables 9 and 10). No wedge, no reset,
+  no failed request, and every `systemctl reboot` after an NPU run (about a dozen across the two boards) came back
+  on its own. That is two days on two boards, against five weeks of wedges on 1089, so it is promising but not
+  yet proof that the NPU path is fixed.
 - Genie (Qwen3-4B) and App Lab (Gemma 4 E4B) each ran a 12-hour soak without a freeze, as did LFM2-8B-A1B on the
   CPU (Table 8b).
 - The big CPU models are limited by RAM, not the NPU: gpt-oss-20b with its weights locked in RAM (`mmap+mlock`) ran
@@ -1111,9 +1143,9 @@ log, watchdog configuration and recovery procedure are in [docs/board-notes.md](
   was stopped halfway on purpose.
 - The coding test is HumanEval-sized and likely contaminated (§4.12). It ranks models but says little about real,
   multi-file coding. Aider Polyglot covers that for two models only (§4.12), each run once.
-- NPU reruns on kernel 1096 (from 12-26, VIDI, and VICI moved to 1096 the same day): Qwen3.5-4B soak, Qwen3.5-9B
-  and 4B coding (Python, then Go/Rust/TypeScript) and the Qwen3-4B soak. Until they finish, the NPU results elsewhere in this report are from
-  kernel 1089.
+- NPU reruns on kernel 1096 (12-25/26, VIDI and VICI) are in Tables 8b, 9 and 10 and §5. The other NPU results in
+  this report (the main suite and the older coding runs) are from kernel 1089 and were not rerun; VENI is still
+  on 1093.
 - Stopped early on 12-15 when NPU work ended: the Qwen3.5-9B NPU soak (645 requests, 26 wedges). Qwen3.5-4B and 9B
   were then run on the CPU only (coding and 12 h soaks, 12-16/17, no reboots, no freezes).
 - The Adreno 623 GPU is not usable for LLMs. Tested on 2026-12-24 with llama.cpp b13683's official Vulkan build
