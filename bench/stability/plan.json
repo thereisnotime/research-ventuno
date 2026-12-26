@@ -1423,5 +1423,37 @@
    "1"
   ],
   "host": "VIDI"
+ },
+ {
+  "name": "code.multi.glimmer-1.5-30b.cpu.goself-r2",
+  "kind": "code",
+  "hours": 72,
+  "langs": [
+   "go"
+  ],
+  "file": "Muse-Glimmer-30B-Q2_K.gguf",
+  "url": "https://huggingface.co/bartowski/Muse-Glimmer-30B-GGUF/resolve/main/Muse-Glimmer-30B-Q2_K.gguf",
+  "llama": "/home/arduino/llama-cpu-b13683",
+  "dev": "cpu",
+  "ctx": 4096,
+  "server_args": [
+   "-np",
+   "1",
+   "--cache-ram",
+   "0",
+   "--reasoning-budget",
+   "0",
+   "--reasoning-format",
+   "none"
+  ],
+  "watchdog": 7200,
+  "host": "VENI",
+  "variants": [
+   "selftest"
+  ],
+  "budget": [
+   1024,
+   4096
+  ]
  }
 ]
