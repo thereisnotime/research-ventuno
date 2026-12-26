@@ -1425,7 +1425,7 @@
   "host": "VICI"
  },
  {
-  "name": "code.multi.glimmer-1.5-30b.cpu.goself-r2",
+  "name": "code.multi.glimmer-1.5-30b.cpu.goself-r3",
   "kind": "code",
   "hours": 72,
   "langs": [
@@ -1441,10 +1441,8 @@
    "1",
    "--cache-ram",
    "0",
-   "--reasoning-budget",
-   "0",
-   "--reasoning-format",
-   "none"
+   "--chat-template-kwargs",
+   "{\"reasoning_strength\":\"low\"}"
   ],
   "watchdog": 7200,
   "host": "VENI",
