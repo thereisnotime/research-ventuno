@@ -2,7 +2,7 @@
 
 - **Hardware:** Arduino VENTUNO Q (Qualcomm QCS8300, Hexagon NPU, 16 GB LPDDR)
 - **Engines:** llama.cpp (Hexagon/HTP and CPU backends), Qualcomm Genie (QNN)
-- **Data collected:** 2026-11-08 to 2026-12-27 (main suite 11-08 to 11-18; coding, soaks and Aider to 12-27, on three boards from 11-29) · **Status:** complete for the models listed; see §6 for open items
+- **Data collected:** 2026-11-08 to 2026-12-28 (main suite 11-08 to 11-18; coding, soaks and Aider to 12-28, on three boards from 11-29) · **Status:** complete for the models listed; see §6 for open items
 
 > **Verdict: the VENTUNO Q is not usable for NPU inference without someone standing next to it.** Over five weeks on
 > three boards, llama.cpp's NPU path wedged at random on every model size, and the boards froze hard after NPU use
@@ -781,12 +781,14 @@ Table 9. Coding results, 41 tasks per variant.
 | Gemma 4 12B (QAT Q4_0) | llama.cpp CPU | **39 (95%)** | 38 | 7 ¹² | 7 | 0 | 1.3 | 0 | 155 |
 | Muse Glimmer 30B (Q2_K) ¹⁴ | llama.cpp CPU | **39 (95%)** | **39** | 31 | 28 | 1 | 6.9 | 0 | 404 |
 | Gemma 4 26B-A4B (MoE, Q2_K) | llama.cpp CPU | 38 (93%) | 38 | 9 ¹¹ | 9 | 0 | 1.7 | 0 | 91 |
+| Qwen2.5-Coder-7B, kernel 1096 ¹⁵ | llama.cpp NPU | 37 (90%) | **38** | 27 | 26 | 0 | 5.7 | **0** | 26 |
 | Qwen3-4B-Thinking-2507, 8k | llama.cpp CPU | 36 (88%) | **37** | **36** | **34** | 0 | 4.4 | 0 | 1062 |
 | Gemma 4 E4B | App Lab (NPU) | 36 (88%) | **37** | 27 | 24 | 0 | 6.2 | 0 ⁵ | 48 |
 | Gemma 4 E4B (QAT Q4_0) | llama.cpp CPU | 36 (88%) | **38** | 27 | 25 | 0 | 6.0 | 0 | 83 |
 | Ternary-Bonsai-2.5-27B (Q2_0) | llama.cpp CPU | 36 (88%) | **38** | 32 | 30 | 0 | 7.2 | 0 | 462 |
 | Qwen4-35B-A3B (IQ2_S) | llama.cpp CPU | 36 (88%) | **38** | 33 | 31 | 1 | **9.3** | 0 | 114 |
 | Qwen3-4B-2507 | llama.cpp NPU | 35 (85%) | 35 | 18 | 17 | 0 | 6.8 | 1 | 27 |
+| Qwen3-4B-2507, kernel 1096 ¹⁵ | llama.cpp NPU | 35 (85%) | 34 | 19 | 21 | 2 | 7.4 | 0 | 20 |
 | Granite 4.2 3B, 8k | llama.cpp CPU | 34 (83%) | 34 | 29 | 30 | 1 | 6.3 | 0 | 203 |
 | Qwen3.5-9B (Q4_0) | llama.cpp CPU | 34 (83%) | **37** | 16 ⁹ | 15 | 0 | 4.4 | 0 | 84 |
 | Qwen3.5-9B (Q4_0), kernel 1096 | llama.cpp NPU | 34 (83%) | 34 | 12 | 13 | 0 | 4.3 | 0 ¹³ | 46 |
@@ -799,6 +801,7 @@ Table 9. Coding results, 41 tasks per variant.
 | Qwen3.5-4B (Q4_0) | llama.cpp CPU | 32 (78%) | 32 | 27 | 24 | 2 | 5.2 | 0 | 52 |
 | Qwen2.5-Coder-3B | llama.cpp NPU | 30 (73%) | 33 | 15 | 13 | 0 | 6.6 | **10** | 18 |
 | LFM2-8B-A1B (MoE) | llama.cpp CPU | 29 (71%) | 31 | 17 | 15 | 1 | 4.7 | 0 | 13 |
+| LFM2.5-1.2B, kernel 1096 ¹⁵ | llama.cpp NPU | 18 (44%) | 21 | 11 | 14 | 1 | 5.0 | 0 | 7 |
 | LFM2.5-1.2B | llama.cpp NPU | 17 (41%) | 19 | 10 | 15 | 0 | 5.4 | 0 | 11 |
 | Qwen3-4B-Thinking-2507 | llama.cpp CPU | 15 (37%) | 15 | 13 | 12 | 0 | 1.6 | 7 ³ | 586 |
 
@@ -820,6 +823,9 @@ each run. No wedges and no resets. On 1089 these two models were not run on the 
 its asserts in `def test_...()` in 17 of 41 self-test replies, as it did on the CPU (⁹).
 ¹⁴ Muse Glimmer 30B is a dense 30B reasoning model (52 layers, 11 GB in Q2_K), run on VENI 12-24 with
 `--reasoning-budget 0`. It generates about 1 t/s on the CPU, so the 82 tasks took 10.5 hours.
+¹⁵ Reruns of three earlier NPU models on kernel `6.8.0-1096-qcom` with llama.cpp `6db905f` (VIDI, 12-27), with a
+`systemctl reboot` after each run, all of which came back on their own. No wedges and no resets in 246 tasks. The
+kernel 1089 rows above them used llama.cpp `b12244` or older.
 
 - **gpt-oss-20b is the best coder on the board**, 39 of 41, on the CPU at about 8.5 t/s. It is a 21B MoE with
   3.6B active parameters, so it is fast for its size, but its 12 GB of weights leave little of the 15 GB RAM.
@@ -1062,6 +1068,11 @@ Runs added on 2026-11-29 to 12-04, split over three boards (VENI, VIDI, VICI):
   about half the time per task (9B: 30 to 82 s against 67 to 154 s). The 4B's Go own test programs pass only 4
   times out of 38, close to the CPU run's 0. All 628 tasks (164 in Python, 464 in the other three languages) ran
   with no wedge and no reset, where Qwen2.5-Coder-7B froze the NPU 16 times on kernel 1089.
+- **Three older NPU models rerun on kernel 1096 (12-27)** in Python. Qwen2.5-Coder-7B, which reset the NPU 11
+  times in this test on 1089, ran all 82 tasks with no reset and passed 37 of 41 (34 before), the best NPU result
+  in Table 9; the 1089 score was probably held down by the wedges. Qwen3-4B-2507 stayed at 35 and LFM2.5-1.2B went
+  from 17 to 18, both within run-to-run noise. All three ran faster per task than on 1089 (26 vs 31 s, 20 vs 27 s,
+  7 vs 11 s), with the newer llama.cpp as well as the newer kernel.
 
 **Aider Polyglot.** The first attempt produced no results. Qwen3-30B-A3B (CPU, VIDI, phases 46 and 48, 11-30 to 12-06) and Qwen3-4B (NPU,
 VICI, phase 47, 11-30 to 12-06) were served by the boards for Aider, which ran on a separate workstation
@@ -1118,7 +1129,10 @@ configuration in [docs/stability-fixes.md](docs/stability-fixes.md).
   Qwen3-4B-2507; Table 8b) and Qwen3.5-9B and 4B coding in four languages (Tables 9 and 10). No wedge, no reset,
   no failed request, and every `systemctl reboot` after an NPU run (about a dozen across the two boards) came back
   on its own. That is two days on two boards, against five weeks of wedges on 1089, so it is promising but not
-  yet proof that the NPU path is fixed.
+  yet proof that the NPU path is fixed. On 12-27 three more NPU coding reruns on VIDI (Table 9) added 246 tasks
+  and two more reboots, all clean. The same day VENI was moved from 1093 to 1096 and did not come back from the
+  `systemctl reboot` into the new kernel, which was issued while still running 1093 after three days of CPU-only
+  work; it needed a power cycle.
 - Genie (Qwen3-4B) and App Lab (Gemma 4 E4B) each ran a 12-hour soak without a freeze, as did LFM2-8B-A1B on the
   CPU (Table 8b).
 - The big CPU models are limited by RAM, not the NPU: gpt-oss-20b with its weights locked in RAM (`mmap+mlock`) ran
@@ -1160,8 +1174,9 @@ log, watchdog configuration and recovery procedure are in [docs/board-notes.md](
 - The coding test is HumanEval-sized and likely contaminated (§4.12). It ranks models but says little about real,
   multi-file coding. Aider Polyglot covers that for two models only (§4.12), each run once.
 - NPU reruns on kernel 1096 (12-25/26, VIDI and VICI) are in Tables 8b, 9 and 10 and §5. The other NPU results in
-  this report (the main suite and the older coding runs) are from kernel 1089 and were not rerun; VENI is still
-  on 1093.
+  this report (the main suite and the older coding runs) are from kernel 1089. Of the older coding runs,
+  Qwen3-4B-2507, Qwen2.5-Coder-7B and LFM2.5-1.2B were rerun in Python on 1096 (12-27, Table 9); Qwen2.5-Coder-3B
+  and FrogNano-4B are queued for VENI, and the Qwen3-4B Aider Polyglot run is being repeated on VICI.
 - Stopped early on 12-15 when NPU work ended: the Qwen3.5-9B NPU soak (645 requests, 26 wedges). Qwen3.5-4B and 9B
   were then run on the CPU only (coding and 12 h soaks, 12-16/17, no reboots, no freezes).
 - The Adreno 623 GPU is not usable for LLMs. Tested on 2026-12-24 with llama.cpp b13683's official Vulkan build
