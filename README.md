@@ -2,7 +2,7 @@
 
 - **Hardware:** Arduino VENTUNO Q (Qualcomm QCS8300, Hexagon NPU, 16 GB LPDDR)
 - **Engines:** llama.cpp (Hexagon/HTP and CPU backends), Qualcomm Genie (QNN)
-- **Data collected:** 2026-11-08 to 2026-12-26 (main suite 11-08 to 11-18; coding, soaks and Aider to 12-26, on three boards from 11-29) · **Status:** complete for the models listed; see §6 for open items
+- **Data collected:** 2026-11-08 to 2026-12-27 (main suite 11-08 to 11-18; coding, soaks and Aider to 12-27, on three boards from 11-29) · **Status:** complete for the models listed; see §6 for open items
 
 > **Verdict: the VENTUNO Q is not usable for NPU inference without someone standing next to it.** Over five weeks on
 > three boards, llama.cpp's NPU path wedged at random on every model size, and the boards froze hard after NPU use
@@ -187,7 +187,7 @@ Table 1. Each model's run with the highest tools+quiz score (wedged or crashed r
 | 👁️ Vision, speed | Qwen3.5-4B, NPU + CPU image encoder | 3/4 images, 3.9 s/image, 7/7 tools |
 | 👁️ Vision, quality | Ministral 3 8B, NPU + CPU image encoder | 3/4 images, 14.3 s/image, 7/7 tools, 11/12 quiz |
 | 🏅 Vendor-supported path | Gemma 4 E4B via Arduino App Lab | 7/7 tools, 11/12 quiz, 9.8 t/s, 359 t/s prefill, 0 freezes in a 12 h soak; fails on plain llama.cpp |
-| 💻 Coding | gpt-oss-20b (MXFP4), llama.cpp, CPU | 39/41 HumanEval subset (95%), 91 s/task, needs 12 GB; 85 / 87 / 82% in TypeScript / Go / Rust, best in Go; tied in Python: Gemma 4 12B CPU 39/41 at 155 s/task, best in TypeScript (90%); close second: Qwen3-30B-A3B CPU 37/41 at 36 s/task; best on the NPU: Gemma 4 E4B via App Lab 36/41 at 48 s/task; fastest good: Qwen3-4B-2507 NPU 35/41 at 27 s/task; §4.12 |
+| 💻 Coding | gpt-oss-20b (MXFP4), llama.cpp, CPU | 39/41 HumanEval subset (95%), 91 s/task, needs 12 GB; 85 / 87 / 82% in TypeScript / Go / Rust, best in Go; tied in Python: Gemma 4 12B CPU 39/41 at 155 s/task, best in TypeScript (90%), and Muse Glimmer 30B CPU 39/41 at 404 s/task; close second: Qwen3-30B-A3B CPU 37/41 at 36 s/task; best on the NPU: Gemma 4 E4B via App Lab 36/41 at 48 s/task; fastest good: Qwen3-4B-2507 NPU 35/41 at 27 s/task; §4.12 |
 | 🧠 Best answers, no NPU | Qwen3-30B-A3B-Instruct-2507 (Q2_K), llama.cpp, CPU | 7/7 tools, 12/12 quiz, 10 t/s, but 13 t/s prefill (a 1.7k-token prompt takes 2 min) and 12 GB |
 | 🎯 Vision, accuracy | Gemma 3 4B | 4/4 images, but 27.7 s/image and 1/7 tools |
 
@@ -779,6 +779,7 @@ Table 9. Coding results, 41 tasks per variant.
 | gpt-oss-20b (MXFP4) | llama.cpp CPU | **39 (95%)** | 37 ¹ | 32 | 27 | 0 | 7.0 | 0 | 93 |
 | Qwen3-30B-A3B-Instruct-2507 (MoE, Q2_K) | llama.cpp CPU | 37 (90%) | **39** | 28 | 25 | 1 | 6.1 | 0 ⁴ | 36 |
 | Gemma 4 12B (QAT Q4_0) | llama.cpp CPU | **39 (95%)** | 38 | 7 ¹² | 7 | 0 | 1.3 | 0 | 155 |
+| Muse Glimmer 30B (Q2_K) ¹⁴ | llama.cpp CPU | **39 (95%)** | **39** | 31 | 28 | 1 | 6.9 | 0 | 404 |
 | Gemma 4 26B-A4B (MoE, Q2_K) | llama.cpp CPU | 38 (93%) | 38 | 9 ¹¹ | 9 | 0 | 1.7 | 0 | 91 |
 | Qwen3-4B-Thinking-2507, 8k | llama.cpp CPU | 36 (88%) | **37** | **36** | **34** | 0 | 4.4 | 0 | 1062 |
 | Gemma 4 E4B | App Lab (NPU) | 36 (88%) | **37** | 27 | 24 | 0 | 6.2 | 0 ⁵ | 48 |
@@ -817,6 +818,8 @@ columns are low for the same reason.
 ¹³ NPU reruns on kernel `6.8.0-1096-qcom` with llama.cpp `6db905f` (VIDI, 12-26), with a `systemctl reboot` after
 each run. No wedges and no resets. On 1089 these two models were not run on the NPU for coding. Qwen3.5-9B wrapped
 its asserts in `def test_...()` in 17 of 41 self-test replies, as it did on the CPU (⁹).
+¹⁴ Muse Glimmer 30B is a dense 30B reasoning model (52 layers, 11 GB in Q2_K), run on VENI 12-24 with
+`--reasoning-budget 0`. It generates about 1 t/s on the CPU, so the 82 tasks took 10.5 hours.
 
 - **gpt-oss-20b is the best coder on the board**, 39 of 41, on the CPU at about 8.5 t/s. It is a 21B MoE with
   3.6B active parameters, so it is fast for its size, but its 12 GB of weights leave little of the 15 GB RAM.
@@ -824,6 +827,9 @@ its asserts in `def test_...()` in 17 of 41 self-test replies, as it did on the 
   work either: the locked 11.8 GB plus about 3 GB of repacked CPU weights ran the board out of memory at load,
   four times (once on 12-01, three times on 12-03). Its Python and Go/Rust/TypeScript rows were both produced
   with plain mmap (the Go/Rust/TypeScript run with the prompt RAM cache off as well), so they are comparable.
+- **Muse Glimmer 30B also reaches 39 of 41 in Python**, and 39 in the self-test variant (only Qwen3-30B-A3B
+  matches that), but at about 1 t/s it needs a median 404 s per task, four times gpt-oss-20b. In Go, Rust and TypeScript it
+  lands at 79% in each: level with Gemma 4 12B in Rust, behind it and gpt-oss-20b in Go and TypeScript.
 - **Gemma 4 12B ties gpt-oss-20b at 39 of 41 in Python** and is the best of all models in TypeScript (35 of 39),
   with 32 of 38 in Go and 31 of 39 in Rust. It is a dense 12B (Google's QAT Q4_0, 7 GB), so it is slow: 3.1 t/s
   and a median 2.6 min a task in Python, 2-4 min in the other three. All four languages and its 12 h soak ran on
@@ -884,6 +890,10 @@ Table 10. Go, Rust and TypeScript results.
 | Gemma 4 12B (QAT Q4_0) | llama.cpp CPU | TypeScript | 35 of 39 (90%) | 32 | 26 | 38 | 1 | 1 | 118 |
 | Gemma 4 12B (QAT Q4_0) | llama.cpp CPU | Go | 32 of 38 (84%) | 33 | 18 | 35 | 2 | 3 | 232 |
 | Gemma 4 12B (QAT Q4_0) | llama.cpp CPU | Rust | 31 of 39 (79%) | 32 | 28 | 36 | 1 | 1 | 148 |
+| Muse Glimmer 30B (Q2_K) | llama.cpp CPU | Python (Table 9) | 39 of 41 (95%) | 39 | 31 | | 1 | | 404 |
+| Muse Glimmer 30B (Q2_K) | llama.cpp CPU | TypeScript | 31 of 39 (79%) | 27 | 24 | 38 | 3 | 7 | 341 |
+| Muse Glimmer 30B (Q2_K) | llama.cpp CPU | Go ¹⁴ | 30 of 38 (79%) | 34 | 20 | 36 | 1 | 2 | 725 |
+| Muse Glimmer 30B (Q2_K) | llama.cpp CPU | Rust | 31 of 39 (79%) | 31 | 27 | 37 | 3 | 0 | 365 |
 | Gemma 4 26B-A4B (MoE, Q2_K) | llama.cpp CPU | Python (Table 9) | 38 of 41 (93%) | 38 | 9 | | 0 | | 91 |
 | Gemma 4 26B-A4B (MoE, Q2_K) | llama.cpp CPU | TypeScript | 34 of 39 (87%) | 34 | 28 | 38 | 1 | 3 | 75 |
 | Gemma 4 26B-A4B (MoE, Q2_K) | llama.cpp CPU | Go | 31 of 38 (82%) | 31 | 14 | 34 | 2 | 3 | 155 |
@@ -975,6 +985,12 @@ llama.cpp build.
 ¹⁰ 26 of its 38 Go test programs have no `func main`, so they don't build and count as failing.
 ¹³ Kernel `6.8.0-1096-qcom`, llama.cpp `6db905f` (Hexagon fix `f76d439`): the 9B on VIDI, the 4B on VICI, 12-26. No
 wedges and no resets in 464 tasks.
+¹⁴ The Go self-test half was rerun (12-26/27). Glimmer's chat template puts its reasoning in separate hidden
+messages, and with `--reasoning-budget 0` (used for everything else in this row) each one was cut off, so the
+model kept opening new ones until the reply limit: 24 of 38 Go self-test replies came back empty. The rerun used
+no budget and the template's own `reasoning_strength=low`, with a 4096-token limit; 2 of 38 were still empty
+(reasoning to the limit). The first attempt is kept in
+[`results/coding/superseded/`](results/coding/superseded/glimmer-1.5-30b.cpu.goself-r1.jsonl).
 
 ![Coding by language](docs/figures/coding-languages.svg)
 
