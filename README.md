@@ -837,7 +837,9 @@ identically on the NPU, so this is a llama.cpp regression between the two builds
 models on `6db905f` are not affected. The full Coder-3B rerun with `b12244` on kernel 1096 (VIDI, 12-28) scores
 30 of 41 again, but wedges the NPU 10 times in 82 tasks, the same as on 1089. Each wedge ended in a `systemctl
 reboot` and the board came back on its own every time. So the wedges come from the older llama.cpp, which `6db905f`
-fixes, and 1096's part is that recovery now works; for this model neither build is usable on the NPU.
+fixes, and 1096's part is that recovery now works; for this model neither build is usable on the NPU. The bug is
+still in the latest llama.cpp (`7635c1f`, 12-28) and goes away with `GGML_HEXAGON_NHMX=0`, so it is in the HMX matrix
+path. Reported as [ggml-org/llama.cpp#36109](https://github.com/ggml-org/llama.cpp/issues/36109).
 
 - **gpt-oss-20b is the best coder on the board**, 39 of 41, on the CPU at about 8.5 t/s. It is a 21B MoE with
   3.6B active parameters, so it is fast for its size, but its 12 GB of weights leave little of the 15 GB RAM.
