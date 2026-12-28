@@ -66,9 +66,13 @@ for pass in 1 2 3; do
         --read-model-settings /settings.yml --exercises-dir polyglot-benchmark || true
     dir=$(ls -d "$work/bench/"*--"$phase" | tail -1)
     # aider retries a failed request for about a minute, then gives up and records a normal failed exercise;
-    # the error is only in that exercise's chat history
-    broken=$(grep -lE 'litellm\.(APIConnectionError|ServiceUnavailableError|InternalServerError|Timeout)' \
-                 "$dir"/*/exercises/practice/*/.aider.chat.history.md 2>/dev/null | sed 's/\.aider\.chat\.history\.md$/.aider.results.json/' || true)
+    # the error is only in that exercise's chat history. A redone exercise appends a new session to the same
+    # history, so only the last session counts (12-28: an old error kept one redone exercise "broken" forever)
+    broken=$(for h in "$dir"/*/exercises/practice/*/.aider.chat.history.md; do
+                 [ -f "$h" ] && awk '/^# aider chat started/ {e = 0}
+                     /litellm\.(APIConnectionError|ServiceUnavailableError|InternalServerError|Timeout)/ {e = 1}
+                     END {exit !e}' "$h" && echo "${h%.aider.chat.history.md}.aider.results.json"
+             done || true)
     total=$(ls "$dir"/*/exercises/practice/*/.aider.results.json 2>/dev/null | wc -l)
     echo "$(date -u +%FT%TZ) pass $pass: $total results, $(echo -n "$broken" | grep -c . || true) hit a connection error"
     save

@@ -974,6 +974,10 @@ Table 10. Go, Rust and TypeScript results.
 | DeepSeek-Coder-V2-Lite (MoE) | llama.cpp CPU | TypeScript | 32 of 39 (82%) ⁷ | 32 | 25 | 38 | 4 | 0 | 40 |
 | DeepSeek-Coder-V2-Lite (MoE) | llama.cpp CPU | Go | 25 of 38 (66%) ⁷ | 27 | 6 | 36 | 1 | 0 | 62 |
 | DeepSeek-Coder-V2-Lite (MoE) | llama.cpp CPU | Rust | 25 of 39 (64%) ⁷ | 25 | 17 | 36 | 1 | 1 | 50 |
+| Qwen2.5-Coder-3B, kernel 1096, `7635c1f`, HMX off ¹⁷ | llama.cpp NPU | Python (Table 9) | 34 of 41 (83%) | 36 | 15 | | 0 | | 17 |
+| Qwen2.5-Coder-3B, kernel 1096, `7635c1f`, HMX off ¹⁷ | llama.cpp NPU | TypeScript | 32 of 39 (82%) | 31 | 20 | 39 | 0 | 1 | 12 |
+| Qwen2.5-Coder-3B, kernel 1096, `7635c1f`, HMX off ¹⁷ | llama.cpp NPU | Go | 10 of 38 (26%) ¹⁷ | 21 | 0 | 33 | 0 | 2 | 23 |
+| Qwen2.5-Coder-3B, kernel 1096, `7635c1f`, HMX off ¹⁷ | llama.cpp NPU | Rust | 23 of 39 (59%) | 20 | 12 | 31 | 0 | 2 | 12 |
 | Qwen3-4B-2507 | Genie | Python (Table 9) | 33 of 41 (80%) | 31 | 21 | | 1 | | 18 |
 | Qwen3-4B-2507 | Genie | TypeScript | 25 of 39 (64%) | 30 | 13 | 35 | 1 | 0 | 11 |
 | Qwen3-4B-2507 | Genie | Go | 20 of 38 (53%) | 20 | 14 | 33 | 2 | 4 | 32 |
@@ -1019,6 +1023,12 @@ model kept opening new ones until the reply limit: 24 of 38 Go self-test replies
 no budget and the template's own `reasoning_strength=low`, with a 4096-token limit; 2 of 38 were still empty
 (reasoning to the limit). The first attempt is kept in
 [`results/coding/superseded/`](results/coding/superseded/glimmer-1.5-30b.cpu.goself-r1.jsonl).
+¹⁷ Kernel 1096, llama.cpp `7635c1f` with HMX turned off (`GGML_HEXAGON_NHMX=0`, see ¹⁶), VIDI, 12-28. No wedges
+in 232 tasks. 17 of the 28 failed Go hidden tests are one glitch: when the reply repeats the prompt's import block,
+it writes `""fmt"` instead of `"fmt"`, which does not compile. The self-test variant does the same, so none of its
+own Go test programs build. No other model or language in this table does this, and the 1089 run of the same model
+(stopped after 15 tasks) didn't either. A CPU run of the same three languages is queued to tell whether it comes
+from the model or from the NPU.
 
 ![Coding by language](docs/figures/coding-languages.svg)
 
@@ -1198,8 +1208,8 @@ log, watchdog configuration and recovery procedure are in [docs/board-notes.md](
 - Not measured: Qwen3-VL-8B vision (NPU wedged in every attempt). Gemma 4 E4B fails on plain llama.cpp but runs
   through Arduino's App Lab container (§4.10); its vision path was not tested (the curated install has no mmproj).
 - The original early runs predate transcript capture; their pages show pass/fail only (see the `*.tr` reruns).
-- Missing coding results: Go/Rust/TypeScript for Qwen2.5-Coder-3B (stopped after 15 tasks, it kept freezing the NPU).
-  The short-budget Qwen3-4B-Thinking run in Go/Rust/TypeScript
+- Qwen2.5-Coder-3B in Go/Rust/TypeScript has only the NPU run with HMX off (Table 10, ¹⁷); its Go score is held
+  down by a glitch that a CPU run should explain. The short-budget Qwen3-4B-Thinking run in Go/Rust/TypeScript
   was stopped halfway on purpose.
 - The coding test is HumanEval-sized and likely contaminated (§4.12). It ranks models but says little about real,
   multi-file coding. Aider Polyglot covers that for two models only (§4.12), each run once.
