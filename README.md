@@ -801,6 +801,7 @@ Table 9. Coding results, 41 tasks per variant.
 | Qwen3.5-4B (Q4_0), kernel 1096 | llama.cpp NPU | 33 (80%) | 31 | 27 | 24 | 2 | 5.7 | 0 ¹³ | 26 |
 | Qwen3.5-4B (Q4_0) | llama.cpp CPU | 32 (78%) | 32 | 27 | 24 | 2 | 5.2 | 0 | 52 |
 | Qwen2.5-Coder-3B | llama.cpp NPU | 30 (73%) | 33 | 15 | 13 | 0 | 6.6 | **10** | 18 |
+| Qwen2.5-Coder-3B, kernel 1096, `b12244` ¹⁶ | llama.cpp NPU | 30 (73%) | 30 | 16 | 13 | 0 | 5.8 | **10** | 22 |
 | Qwen2.5-Coder-3B, kernel 1096 ¹⁵ | llama.cpp NPU | 0 (0%) ¹⁶ | 3 | 1 | 0 | 1 | 0.1 | 0 | 18 |
 | LFM2-8B-A1B (MoE) | llama.cpp CPU | 29 (71%) | 31 | 17 | 15 | 1 | 4.7 | 0 | 13 |
 | LFM2.5-1.2B, kernel 1096 ¹⁵ | llama.cpp NPU | 18 (44%) | 21 | 11 | 14 | 1 | 5.0 | 0 | 7 |
@@ -833,7 +834,10 @@ ignore the prompt ("**Created Question**: ...") or rename the function. On the s
 answers correctly and identically twice at temperature 0; the NPU gave two different wrong answers to the same
 prompt (VIDI, 12-28). The older build `b12244` on the same kernel, board and model file answers correctly and
 identically on the NPU, so this is a llama.cpp regression between the two builds, not a kernel problem. The other
-models on `6db905f` are not affected. A full Coder-3B rerun with `b12244` on kernel 1096 is queued on VIDI.
+models on `6db905f` are not affected. The full Coder-3B rerun with `b12244` on kernel 1096 (VIDI, 12-28) scores
+30 of 41 again, but wedges the NPU 10 times in 82 tasks, the same as on 1089. Each wedge ended in a `systemctl
+reboot` and the board came back on its own every time. So the wedges come from the older llama.cpp, which `6db905f`
+fixes, and 1096's part is that recovery now works; for this model neither build is usable on the NPU.
 
 - **gpt-oss-20b is the best coder on the board**, 39 of 41, on the CPU at about 8.5 t/s. It is a 21B MoE with
   3.6B active parameters, so it is fast for its size, but its 12 GB of weights leave little of the 15 GB RAM.
@@ -1084,6 +1088,7 @@ Runs added on 2026-11-29 to 12-04, split over three boards (VENI, VIDI, VICI):
   FrogNano-4B went from 33 to 34 (36 to 26 s per task). Qwen2.5-Coder-3B no longer resets the NPU but now gets
   wrong output from it: 0 of 41, with replies that ignore the prompt, while the CPU on the same build answers
   correctly (¹⁶). Wrong answers without any error are worse than a crash, because nothing tells the user.
+  With the older `b12244` on 1096 it answers correctly again (30 of 41) but wedges the NPU 10 times, as on 1089.
 
 **Aider Polyglot.** The first attempt produced no results. Qwen3-30B-A3B (CPU, VIDI, phases 46 and 48, 11-30 to 12-06) and Qwen3-4B (NPU,
 VICI, phase 47, 11-30 to 12-06) were served by the boards for Aider, which ran on a separate workstation
