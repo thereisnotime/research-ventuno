@@ -789,6 +789,7 @@ Table 9. Coding results, 41 tasks per variant.
 | Qwen4-35B-A3B (IQ2_S) | llama.cpp CPU | 36 (88%) | **38** | 33 | 31 | 1 | **9.3** | 0 | 114 |
 | Qwen3-4B-2507 | llama.cpp NPU | 35 (85%) | 35 | 18 | 17 | 0 | 6.8 | 1 | 27 |
 | Qwen3-4B-2507, kernel 1096 ¹⁵ | llama.cpp NPU | 35 (85%) | 34 | 19 | 21 | 2 | 7.4 | 0 | 20 |
+| Qwen3-4B-2507, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | 35 (85%) | 35 | 21 | 21 | 0 | 7.4 | 0 | 24 |
 | Granite 4.2 3B, 8k | llama.cpp CPU | 34 (83%) | 34 | 29 | 30 | 1 | 6.3 | 0 | 203 |
 | Qwen3.5-9B (Q4_0) | llama.cpp CPU | 34 (83%) | **37** | 16 ⁹ | 15 | 0 | 4.4 | 0 | 84 |
 | Qwen3.5-9B (Q4_0), kernel 1096 | llama.cpp NPU | 34 (83%) | 34 | 12 | 13 | 0 | 4.3 | 0 ¹³ | 46 |
@@ -799,6 +800,7 @@ Table 9. Coding results, 41 tasks per variant.
 | FrogNano-4B, kernel 1096 ¹⁵ | llama.cpp NPU | 34 (83%) | 33 | 25 | 24 | 2 | 6.1 | 0 | 26 |
 | FrogNano-4B | llama.cpp NPU | 33 (80%) | 33 | 27 | 25 | 3 | 6.0 | 0 | 36 |
 | Qwen3-4B-2507 | Genie | 33 (80%) | 31 | 21 | 18 | 1 | 5.9 | 0 | 18 |
+| Qwen3.5-4B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | 35 (85%) | 32 | 28 | 24 | 2 | 5.4 | 0 | 29 |
 | Qwen3.5-4B (Q4_0), kernel 1096 | llama.cpp NPU | 33 (80%) | 31 | 27 | 24 | 2 | 5.7 | 0 ¹³ | 26 |
 | Qwen3.5-4B (Q4_0) | llama.cpp CPU | 32 (78%) | 32 | 27 | 24 | 2 | 5.2 | 0 | 52 |
 | Qwen2.5-Coder-3B | llama.cpp CPU | 34 (83%) | 33 | 17 | 16 | 0 | 6.2 | 0 | 30 |
@@ -850,7 +852,9 @@ is the setting to use for this model.
 Qwen2.5-Coder-7B on `7635c1f` with HMX on (12-28) gives exactly the same result as on `6db905f` (37 of 41, no wedge),
 so the HMX bug does not touch every model.
 Turning HMX off costs little: Qwen3.5-9B on `7635c1f` with `GGML_HEXAGON_NHMX=0` (12-28) scores the same 34 of 41
-with no wedge, at a median 50 s per task against 46 s with HMX on `6db905f`.
+with no wedge, at a median 50 s per task against 46 s with HMX on `6db905f`. The same holds for the 4B models
+(12-28): Qwen3-4B-2507 scores 35 of 41 as before (median 24 s against 20 s) and Qwen3.5-4B 35 of 41 against 33
+(29 s against 26 s), neither with a wedge.
 
 - **gpt-oss-20b is the best coder on the board**, 39 of 41, on the CPU at about 8.5 t/s. It is a 21B MoE with
   3.6B active parameters, so it is fast for its size, but its 12 GB of weights leave little of the 15 GB RAM.
