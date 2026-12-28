@@ -800,6 +800,7 @@ Table 9. Coding results, 41 tasks per variant.
 | Qwen3-4B-2507 | Genie | 33 (80%) | 31 | 21 | 18 | 1 | 5.9 | 0 | 18 |
 | Qwen3.5-4B (Q4_0), kernel 1096 | llama.cpp NPU | 33 (80%) | 31 | 27 | 24 | 2 | 5.7 | 0 ¹³ | 26 |
 | Qwen3.5-4B (Q4_0) | llama.cpp CPU | 32 (78%) | 32 | 27 | 24 | 2 | 5.2 | 0 | 52 |
+| Qwen2.5-Coder-3B | llama.cpp CPU | 34 (83%) | 33 | 17 | 16 | 0 | 6.2 | 0 | 30 |
 | Qwen2.5-Coder-3B | llama.cpp NPU | 30 (73%) | 33 | 15 | 13 | 0 | 6.6 | **10** | 18 |
 | Qwen2.5-Coder-3B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | 34 (83%) | 36 | 15 | 14 | 0 | 6.5 | 0 | 17 |
 | Qwen2.5-Coder-3B, kernel 1096, `b12244` ¹⁶ | llama.cpp NPU | 30 (73%) | 30 | 16 | 13 | 0 | 5.8 | **10** | 22 |
@@ -1099,7 +1100,7 @@ Runs added on 2026-11-29 to 12-04, split over three boards (VENI, VIDI, VICI):
   correctly (¹⁶). Wrong answers without any error are worse than a crash, because nothing tells the user.
   With the older `b12244` on 1096 it answers correctly again (30 of 41) but wedges the NPU 10 times, as on 1089.
   With the latest llama.cpp and HMX turned off (`GGML_HEXAGON_NHMX=0`) it passes 34 of 41 with no wedge, at 17 s
-  per task.
+  per task, the same score as on the CPU (34, at 30 s per task).
 
 **Aider Polyglot.** The first attempt produced no results. Qwen3-30B-A3B (CPU, VIDI, phases 46 and 48, 11-30 to 12-06) and Qwen3-4B (NPU,
 VICI, phase 47, 11-30 to 12-06) were served by the boards for Aider, which ran on a separate workstation
