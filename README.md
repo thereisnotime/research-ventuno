@@ -812,6 +812,7 @@ Table 9. Coding results, 41 tasks per variant.
 | Qwen2.5-Coder-3B, kernel 1096 ¹⁵ | llama.cpp NPU | 0 (0%) ¹⁶ | 3 | 1 | 0 | 1 | 0.1 | 0 | 18 |
 | LFM2-8B-A1B (MoE) | llama.cpp CPU | 29 (71%) | 31 | 17 | 15 | 1 | 4.7 | 0 | 13 |
 | LFM2.5-1.2B, kernel 1096 ¹⁵ | llama.cpp NPU | 18 (44%) | 21 | 11 | 14 | 1 | 5.0 | 0 | 7 |
+| LFM2.5-1.2B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | 16 (39%) | 20 | 10 | 15 | 1 | 4.7 | 0 | 8 |
 | LFM2.5-1.2B | llama.cpp NPU | 17 (41%) | 19 | 10 | 15 | 0 | 5.4 | 0 | 11 |
 | Qwen3-4B-Thinking-2507 | llama.cpp CPU | 15 (37%) | 15 | 13 | 12 | 0 | 1.6 | 7 ³ | 586 |
 
@@ -857,7 +858,8 @@ Turning HMX off costs little: Qwen3.5-9B on `7635c1f` with `GGML_HEXAGON_NHMX=0`
 with no wedge, at a median 50 s per task against 46 s with HMX on `6db905f`. The same holds for the 4B models
 (12-28): Qwen3-4B-2507 scores 35 of 41 as before (median 24 s against 20 s) and Qwen3.5-4B 35 of 41 against 33
 (29 s against 26 s), neither with a wedge. Qwen2.5-Coder-7B scores 37 of 41 with HMX off too (32 s against
-26 s) and FrogNano-4B 34 of 41 (29 s against 26 s), again without a wedge.
+26 s) and FrogNano-4B 34 of 41 (29 s against 26 s), again without a wedge. LFM2.5-1.2B drops from 18 to 16 of 41,
+within the spread of a model this small (17 on 1089), at 8 s against 7 s.
 
 - **gpt-oss-20b is the best coder on the board**, 39 of 41, on the CPU at about 8.5 t/s. It is a 21B MoE with
   3.6B active parameters, so it is fast for its size, but its 12 GB of weights leave little of the 15 GB RAM.
