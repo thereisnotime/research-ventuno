@@ -1,0 +1,35 @@
+{
+    "testdir": "/benchmarks/2026-12-27-20-04-47--serve.aider.qwen3-4b.npu.k1096/javascript/exercises/practice/rational-numbers",
+    "testcase": "rational-numbers",
+    "model": "openai/m",
+    "edit_format": "whole",
+    "tests_outcomes": [
+        false,
+        false
+    ],
+    "cost": 0.0,
+    "duration": 296.6713628768921,
+    "test_timeouts": 0,
+    "commit_hash": "5dc9490",
+    "num_error_outputs": 0,
+    "num_user_asks": 0,
+    "num_exhausted_context_windows": 0,
+    "num_malformed_responses": 0,
+    "syntax_errors": 0,
+    "indentation_errors": 0,
+    "lazy_comments": 0,
+    "reasoning_effort": null,
+    "prompt_tokens": 6401,
+    "completion_tokens": 2291,
+    "thinking_tokens": null,
+    "chat_hashes": [
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "0fb9aa2a11456343d914ee75be7e4e69fd8c00ab"
+        ],
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "6d057ee7277b5752861e413ea1d050cecf7f721e"
+        ]
+    ]
+}

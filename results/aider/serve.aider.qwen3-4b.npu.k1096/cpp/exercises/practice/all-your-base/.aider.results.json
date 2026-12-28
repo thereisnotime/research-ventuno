@@ -1,0 +1,43 @@
+{
+    "testdir": "/benchmarks/2026-12-27-20-04-47--serve.aider.qwen3-4b.npu.k1096/cpp/exercises/practice/all-your-base",
+    "testcase": "all-your-base",
+    "model": "openai/m",
+    "edit_format": "whole",
+    "tests_outcomes": [
+        false,
+        false
+    ],
+    "cost": 0.0,
+    "duration": 205.85834455490112,
+    "test_timeouts": 0,
+    "commit_hash": "5dc9490",
+    "num_error_outputs": 0,
+    "num_user_asks": 2,
+    "num_exhausted_context_windows": 0,
+    "num_malformed_responses": 0,
+    "syntax_errors": 0,
+    "indentation_errors": 0,
+    "lazy_comments": 0,
+    "reasoning_effort": null,
+    "prompt_tokens": 15821,
+    "completion_tokens": 1213,
+    "thinking_tokens": null,
+    "chat_hashes": [
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "8fea9bb727345a0bcebfac122f9d71b6648a79f8"
+        ],
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "fffc75a54ebce9fd6aaf0d883200ec675b638c11"
+        ],
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "6b5225c39c5e4ecfcf524c7c13ea0238d9ddd12a"
+        ],
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "776e85da149d6dfbd3163834ce5f876c9ad37a85"
+        ]
+    ]
+}

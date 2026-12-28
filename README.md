@@ -1130,10 +1130,21 @@ and phase 51 (4B, VICI). All 225 exercises were attempted by each; results and A
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | Qwen3-30B-A3B-2507 (CPU, VIDI) | 19 (8.4%) | **38 (16.9%)** | 5/26 | 6/39 | 4/47 | 11/49 | 7/34 | 5/30 | 12-07 to 12-13 |
 | Qwen3-4B-Instruct-2507 (NPU, VICI) | 8 (3.6%) | **23 (10.2%)** | 3/26 | 2/39 | 5/47 | 5/49 | 7/34 | 1/30 | 12-07 to 12-15 |
+| Qwen3-4B-Instruct-2507 (NPU, VICI), kernel 1096 | 6 (2.7%) | **22 (9.8%)** | 2/26 | 2/39 | 5/47 | 5/49 | 7/34 | 1/30 | 12-27 to 12-28 |
 
 Per-language columns are second-try passes. The 4B run took 8 days (about 25 minutes per exercise) because the NPU
 wedged repeatedly and the board froze twice; its driver also hung after board resets until an idle watchdog was
 added (`bench/aider/kick_idle.sh`). Neither model is useful for multi-file coding at these speeds.
+
+The 4B was run again on kernel 1096 with llama.cpp `6db905f` (phase 91, 12-27 20:04 to 12-28 16:52 UTC,
+[`results/aider/serve.aider.qwen3-4b.npu.k1096/`](results/aider/serve.aider.qwen3-4b.npu.k1096/)). Same score within one
+exercise, but in 21 hours instead of 8 days (about 5 minutes per exercise), with no NPU wedge. It did not run
+cleanly: on `killer-sudoku-helper` the model repeated itself for hours and llama-server grew to 9.9 GB and was
+killed by the kernel's OOM killer at 184 of 225. The cause was llama-server's prompt cache, which defaults to
+8 GiB of RAM (`--cache-ram 8192`) on top of the 4.8 GB of weights pinned for the NPU. With
+`--cache-ram 2048` the server stayed under 2 GB for the rest of the run. That exercise's 185 MB chat history is cut in
+the repo copy. The run also found a bug in the driver, which kept treating the redone exercise as broken because the
+old connection error stayed in its history; it now looks only at the last attempt.
 
 ## 5. Stability findings
 
@@ -1212,12 +1223,12 @@ log, watchdog configuration and recovery procedure are in [docs/board-notes.md](
   down by a glitch that a CPU run should explain. The short-budget Qwen3-4B-Thinking run in Go/Rust/TypeScript
   was stopped halfway on purpose.
 - The coding test is HumanEval-sized and likely contaminated (§4.12). It ranks models but says little about real,
-  multi-file coding. Aider Polyglot covers that for two models only (§4.12), each run once.
+  multi-file coding. Aider Polyglot covers that for two models only (§4.12).
 - NPU reruns on kernel 1096 (12-25/26, VIDI and VICI) are in Tables 8b, 9 and 10 and §5. The other NPU results in
   this report (the main suite and the older coding runs) are from kernel 1089. Of the older coding runs,
   Qwen3-4B-2507, Qwen2.5-Coder-7B, LFM2.5-1.2B, FrogNano-4B and Qwen2.5-Coder-3B were rerun in Python on 1096
-  (12-27/28, Table 9; Coder-3B gives wrong output on the NPU there), and the Qwen3-4B Aider Polyglot run is being
-  repeated on VICI.
+  (12-27/28, Table 9; Coder-3B gives wrong output on the NPU there), and the Qwen3-4B Aider Polyglot run was
+  repeated on VICI (§4.12, 22 of 225, the same as on 1089).
 - Stopped early on 12-15 when NPU work ended: the Qwen3.5-9B NPU soak (645 requests, 26 wedges). Qwen3.5-4B and 9B
   were then run on the CPU only (coding and 12 h soaks, 12-16/17, no reboots, no freezes).
 - The Adreno 623 GPU is not usable for LLMs. Tested on 2026-12-24 with llama.cpp b13683's official Vulkan build

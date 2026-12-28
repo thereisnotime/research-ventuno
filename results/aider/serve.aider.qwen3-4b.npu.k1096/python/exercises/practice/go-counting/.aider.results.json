@@ -1,0 +1,35 @@
+{
+    "testdir": "/benchmarks/2026-12-27-20-04-47--serve.aider.qwen3-4b.npu.k1096/python/exercises/practice/go-counting",
+    "testcase": "go-counting",
+    "model": "openai/m",
+    "edit_format": "whole",
+    "tests_outcomes": [
+        false,
+        false
+    ],
+    "cost": 0.0,
+    "duration": 319.83647751808167,
+    "test_timeouts": 0,
+    "commit_hash": "5dc9490",
+    "num_error_outputs": 0,
+    "num_user_asks": 0,
+    "num_exhausted_context_windows": 0,
+    "num_malformed_responses": 0,
+    "syntax_errors": 0,
+    "indentation_errors": 0,
+    "lazy_comments": 0,
+    "reasoning_effort": null,
+    "prompt_tokens": 4997,
+    "completion_tokens": 2065,
+    "thinking_tokens": null,
+    "chat_hashes": [
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "db23e71c61cacc02d49949c4f4f6db1840f966dc"
+        ],
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "7f7d962ade33932859d8e38a59fab5a3a54c6020"
+        ]
+    ]
+}

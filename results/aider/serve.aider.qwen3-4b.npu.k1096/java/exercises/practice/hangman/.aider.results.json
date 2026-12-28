@@ -1,0 +1,59 @@
+{
+    "testdir": "/benchmarks/2026-12-27-20-04-47--serve.aider.qwen3-4b.npu.k1096/java/exercises/practice/hangman",
+    "testcase": "hangman",
+    "model": "openai/m",
+    "edit_format": "whole",
+    "tests_outcomes": [
+        false,
+        false
+    ],
+    "cost": 0.0,
+    "duration": 1163.9275197982788,
+    "test_timeouts": 0,
+    "commit_hash": "5dc9490",
+    "num_error_outputs": 0,
+    "num_user_asks": 8,
+    "num_exhausted_context_windows": 0,
+    "num_malformed_responses": 0,
+    "syntax_errors": 0,
+    "indentation_errors": 0,
+    "lazy_comments": 0,
+    "reasoning_effort": null,
+    "prompt_tokens": 46421,
+    "completion_tokens": 6208,
+    "thinking_tokens": null,
+    "chat_hashes": [
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "a10cdbf39e48bfe6fc98d78df9a4bd8d5a08f039"
+        ],
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "ee75c87613a3b31cb6feac0d0e44c94616335f60"
+        ],
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "14933cbc230e121ef07bc20cbeb9d18aae781abf"
+        ],
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "14933cbc230e121ef07bc20cbeb9d18aae781abf"
+        ],
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "fd2f03584a2fca92bde7df294afdb57b91dcd6bf"
+        ],
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "9efe02d0f58ff6929f1aa08022a8dcff9260d523"
+        ],
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "9efe02d0f58ff6929f1aa08022a8dcff9260d523"
+        ],
+        [
+            "8d30a4a15d0fa306ecf95d5fec4751850df99e65",
+            "9efe02d0f58ff6929f1aa08022a8dcff9260d523"
+        ]
+    ]
+}
