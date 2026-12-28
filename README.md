@@ -799,7 +799,7 @@ Table 9. Coding results, 41 tasks per variant.
 | Qwen2.5-Coder-7B | llama.cpp NPU | 34 (83%) | 32 | 22 | 21 | 0 | 5.8 | **11** | 31 |
 | Granite 4.2 3B | llama.cpp CPU | 33 (80%) | 29 | 26 | 27 | 1 | 5.5 | 0 | 203 |
 | FrogNano-4B, kernel 1096 ¹⁵ | llama.cpp NPU | 34 (83%) | 33 | 25 | 24 | 2 | 6.1 | 0 | 26 |
-| FrogNano-4B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | 34 (83%) | 34 | 31 | 28 | 3 | 6.0 | 0 | 29 |
+| FrogNano-4B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | 34 (83%) | 34 | 31 | 28 | 3 | 5.9 | 0 | 29 |
 | FrogNano-4B | llama.cpp NPU | 33 (80%) | 33 | 27 | 25 | 3 | 6.0 | 0 | 36 |
 | Qwen3-4B-2507 | Genie | 33 (80%) | 31 | 21 | 18 | 1 | 5.9 | 0 | 18 |
 | Qwen3.5-4B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | 35 (85%) | 32 | 28 | 24 | 2 | 5.4 | 0 | 29 |
