@@ -831,7 +831,9 @@ kernel 1089 rows above them used llama.cpp `b12244` or older.
 ¹⁶ Not a model result: llama.cpp `6db905f` computes Qwen2.5-Coder-3B (Q4_0) wrongly on the NPU. Most replies
 ignore the prompt ("**Created Question**: ...") or rename the function. On the same build and model file the CPU
 answers correctly and identically twice at temperature 0; the NPU gave two different wrong answers to the same
-prompt (VIDI, 12-28). The other models on this build are not affected.
+prompt (VIDI, 12-28). The older build `b12244` on the same kernel, board and model file answers correctly and
+identically on the NPU, so this is a llama.cpp regression between the two builds, not a kernel problem. The other
+models on `6db905f` are not affected. A full Coder-3B rerun with `b12244` on kernel 1096 is queued on VIDI.
 
 - **gpt-oss-20b is the best coder on the board**, 39 of 41, on the CPU at about 8.5 t/s. It is a 21B MoE with
   3.6B active parameters, so it is fast for its size, but its 12 GB of weights leave little of the 15 GB RAM.
