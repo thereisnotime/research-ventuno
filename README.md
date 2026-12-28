@@ -845,6 +845,8 @@ puts the first bad commit at `e0f884d40` ("ggml-hexagon 2.0", int-hmx), its pare
 With HMX off on `7635c1f` (12-28) the model passes 34 of 41, its best score in this table, with no wedge in 82 tasks
 and a median of 17 s per task, faster than the `b12244` run with HMX. Until the bug is fixed, `GGML_HEXAGON_NHMX=0`
 is the setting to use for this model.
+Qwen2.5-Coder-7B on `7635c1f` with HMX on (12-28) gives exactly the same result as on `6db905f` (37 of 41, no wedge),
+so the HMX bug does not touch every model.
 
 - **gpt-oss-20b is the best coder on the board**, 39 of 41, on the CPU at about 8.5 t/s. It is a 21B MoE with
   3.6B active parameters, so it is fast for its size, but its 12 GB of weights leave little of the 15 GB RAM.
