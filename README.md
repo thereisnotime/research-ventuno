@@ -801,6 +801,7 @@ Table 9. Coding results, 41 tasks per variant.
 | Qwen3.5-4B (Q4_0), kernel 1096 | llama.cpp NPU | 33 (80%) | 31 | 27 | 24 | 2 | 5.7 | 0 ¹³ | 26 |
 | Qwen3.5-4B (Q4_0) | llama.cpp CPU | 32 (78%) | 32 | 27 | 24 | 2 | 5.2 | 0 | 52 |
 | Qwen2.5-Coder-3B | llama.cpp NPU | 30 (73%) | 33 | 15 | 13 | 0 | 6.6 | **10** | 18 |
+| Qwen2.5-Coder-3B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | 34 (83%) | 36 | 15 | 14 | 0 | 6.5 | 0 | 17 |
 | Qwen2.5-Coder-3B, kernel 1096, `b12244` ¹⁶ | llama.cpp NPU | 30 (73%) | 30 | 16 | 13 | 0 | 5.8 | **10** | 22 |
 | Qwen2.5-Coder-3B, kernel 1096 ¹⁵ | llama.cpp NPU | 0 (0%) ¹⁶ | 3 | 1 | 0 | 1 | 0.1 | 0 | 18 |
 | LFM2-8B-A1B (MoE) | llama.cpp CPU | 29 (71%) | 31 | 17 | 15 | 1 | 4.7 | 0 | 13 |
@@ -840,6 +841,9 @@ reboot` and the board came back on its own every time. So the wedges come from t
 fixes, and 1096's part is that recovery now works; for this model neither build is usable on the NPU. The bug is
 still in the latest llama.cpp (`7635c1f`, 12-28) and goes away with `GGML_HEXAGON_NHMX=0`, so it is in the HMX matrix
 path. Reported as [ggml-org/llama.cpp#36109](https://github.com/ggml-org/llama.cpp/issues/36109).
+With HMX off on `7635c1f` (12-28) the model passes 34 of 41, its best score in this table, with no wedge in 82 tasks
+and a median of 17 s per task, faster than the `b12244` run with HMX. Until the bug is fixed, `GGML_HEXAGON_NHMX=0`
+is the setting to use for this model.
 
 - **gpt-oss-20b is the best coder on the board**, 39 of 41, on the CPU at about 8.5 t/s. It is a 21B MoE with
   3.6B active parameters, so it is fast for its size, but its 12 GB of weights leave little of the 15 GB RAM.
@@ -1091,6 +1095,8 @@ Runs added on 2026-11-29 to 12-04, split over three boards (VENI, VIDI, VICI):
   wrong output from it: 0 of 41, with replies that ignore the prompt, while the CPU on the same build answers
   correctly (¹⁶). Wrong answers without any error are worse than a crash, because nothing tells the user.
   With the older `b12244` on 1096 it answers correctly again (30 of 41) but wedges the NPU 10 times, as on 1089.
+  With the latest llama.cpp and HMX turned off (`GGML_HEXAGON_NHMX=0`) it passes 34 of 41 with no wedge, at 17 s
+  per task.
 
 **Aider Polyglot.** The first attempt produced no results. Qwen3-30B-A3B (CPU, VIDI, phases 46 and 48, 11-30 to 12-06) and Qwen3-4B (NPU,
 VICI, phase 47, 11-30 to 12-06) were served by the boards for Aider, which ran on a separate workstation
