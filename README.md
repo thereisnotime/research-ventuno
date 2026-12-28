@@ -840,7 +840,8 @@ models on `6db905f` are not affected. The full Coder-3B rerun with `b12244` on k
 reboot` and the board came back on its own every time. So the wedges come from the older llama.cpp, which `6db905f`
 fixes, and 1096's part is that recovery now works; for this model neither build is usable on the NPU. The bug is
 still in the latest llama.cpp (`7635c1f`, 12-28) and goes away with `GGML_HEXAGON_NHMX=0`, so it is in the HMX matrix
-path. Reported as [ggml-org/llama.cpp#36109](https://github.com/ggml-org/llama.cpp/issues/36109).
+path. Reported as [ggml-org/llama.cpp#36109](https://github.com/ggml-org/llama.cpp/issues/36109); a bisect on VIDI
+puts the first bad commit at `e0f884d40` ("ggml-hexagon 2.0", int-hmx), its parent `f8b7ed525` being correct.
 With HMX off on `7635c1f` (12-28) the model passes 34 of 41, its best score in this table, with no wedge in 82 tasks
 and a median of 17 s per task, faster than the `b12244` run with HMX. Until the bug is fixed, `GGML_HEXAGON_NHMX=0`
 is the setting to use for this model.
