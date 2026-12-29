@@ -716,6 +716,7 @@ Table 8b. 12-hour soaks, one per engine.
 | Qwen3.5-9B, llama.cpp NPU, kernel 1096 ³ | 1293 | 0 | **0** | 8.2 (8.0–8.4) | 184/184 | 38–41 | 5908 | 31 / 48 s |
 | Qwen3.5-4B, llama.cpp NPU, kernel 1096 ³ | 2119 | 0 | **0** | 14.2 (13.8–14.7) | 302/302 | 37–41 | 3591 | 18 / 28 s |
 | Qwen3-4B-2507, llama.cpp NPU, kernel 1096 ³ | 796 ⁴ | 0 | **0** | 15.5 (14.9–16.4) | 113/113 | 36–42 | 3566 | 16 / 26 s |
+| Qwen3.5-9B, llama.cpp NPU, kernel 1096, `7635c1f` ⁵ | 1285 | 0 | **0** | 8.1 (7.1–8.3) | 183/183 | 38–44 | 5908 | 32 / 55 s |
 
 - **None of the three froze** and none slowed down: the average of the last 100 long answers is within about 1% of
   the first 100 in every run, and pinned NPU memory stayed flat (no leak).
@@ -742,6 +743,10 @@ Table 8b. 12-hour soaks, one per engine.
   reboot`: no wedge either, and pinned memory flat for the whole run. Qwen3-4B-2507 is the run that froze twice
   on 1089 (first row); on 1096 it also generates faster (15.5 against 11.1 t/s), which is the newer llama.cpp.
 - ⁴ The Qwen3-4B-2507 soak on 1096 was planned at 4 hours, not 12, to leave board time for the coding reruns.
+- ⁵ The same Qwen3.5-9B soak on the latest llama.cpp (`7635c1f`, HMX on, VIDI, 12-28/29), to check that the build
+  with the Coder-3B HMX bug (§4.12, ¹⁶) is stable under load. Same result as on `6db905f`: no freeze, no failed
+  request, every tool call made, pinned memory flat at 5908 MB. Its one slow answer (7.1 t/s) is a single outlier.
+  The same soak with HMX off follows, and Qwen3-4B-2507 and Qwen3.5-4B with HMX off run beside it on VENI and VICI.
 
 ### 4.12 Coding test
 
