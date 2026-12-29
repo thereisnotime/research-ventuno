@@ -720,6 +720,8 @@ Table 8b. 12-hour soaks, one per engine.
 | Qwen3.5-4B, llama.cpp NPU, kernel 1096 ³ | 2119 | 0 | **0** | 14.2 (13.8–14.7) | 302/302 | 37–41 | 3591 | 18 / 28 s |
 | Qwen3-4B-2507, llama.cpp NPU, kernel 1096 ³ | 796 ⁴ | 0 | **0** | 15.5 (14.9–16.4) | 113/113 | 36–42 | 3566 | 16 / 26 s |
 | Qwen3.5-9B, llama.cpp NPU, kernel 1096, `7635c1f` ⁵ | 1285 | 0 | **0** | 8.1 (7.1–8.3) | 183/183 | 38–44 | 5908 | 32 / 55 s |
+| Qwen3-4B-2507, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off ⁶ | 2421 | 0 | **0** | 15.7 (15.1–16.3) | 345/345 | 38–44 | 3566 | 16 / 26 s |
+| Qwen3.5-4B, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off ⁶ | 2084 | 0 | **0** | 14.3 (13.9–14.7) | 297/297 | 43–52 | 3591 | 19 / 29 s |
 
 - **None of the three froze** and none slowed down: the average of the last 100 long answers is within about 1% of
   the first 100 in every run, and pinned NPU memory stayed flat (no leak).
@@ -750,6 +752,11 @@ Table 8b. 12-hour soaks, one per engine.
   with the Coder-3B HMX bug (§4.12, ¹⁶) is stable under load. Same result as on `6db905f`: no freeze, no failed
   request, every tool call made, pinned memory flat at 5908 MB. Its one slow answer (7.1 t/s) is a single outlier.
   The same soak with HMX off follows, and Qwen3-4B-2507 and Qwen3.5-4B with HMX off run beside it on VENI and VICI.
+- ⁶ `GGML_HEXAGON_NHMX=0` on `7635c1f` (VENI and VICI, 12-29), 12 hours each. No freeze, no failed request and
+  every tool call made; generation speed is the same as with HMX on (15.7 against 15.5 t/s for Qwen3-4B-2507,
+  14.3 against 14.2 for Qwen3.5-4B), so HMX off costs nothing here. With the 4-hour run (⁴) Qwen3-4B-2507 has
+  now answered 3217 soak requests on 1096 without a freeze. VICI ran about 10 °C warmer than VIDI did with the
+  same model; VICI was also the warmest board in its earlier CPU soak (²).
 
 ### 4.12 Coding test
 
