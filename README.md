@@ -180,15 +180,17 @@ Table 1. Each model's run with the highest tools+quiz score (wedged or crashed r
 
 | Use case | Configuration | Evidence |
 |---|---|---|
-| 🏆 General assistant (tools + reasoning), attended | Qwen3-4B-Instruct-2507, llama.cpp, NPU | 7/7 tools, 12/12 quiz, 12.6 t/s, 6.3 GB; froze the NPU twice in a 12 h soak, so not for unattended 24/7 (Table 8b) |
-| 🔁 Always-on assistant (24/7) | Qwen3-4B-Instruct-2507, Genie | 16.7 t/s, 0 freezes and 307/307 tool calls in a 12 h soak (Table 8b); 6/7 tools, 10/12 quiz in the suite; no JSON-schema support, so use LFM2-8B-A1B CPU or Gemma 4 E4B App Lab (also 0 freezes) where you need it |
+| 🏆 General assistant (tools + reasoning), 24/7 | Qwen3-4B-Instruct-2507, llama.cpp NPU, kernel 1096, `7635c1f` with `GGML_HEXAGON_NHMX=0` | 7/7 tools, 12/12 quiz, 15.5 t/s, 35/41 Python at 24 s/task; 0 freezes and every tool call made in its 1096 soaks (Table 8b). On stock kernel 1089 the same model froze the NPU twice in 12 h, so 1096 is required (§5) |
+| 🔁 Always-on, stock kernel 1089 | Qwen3-4B-Instruct-2507, Genie | 16.7 t/s, 0 freezes and 307/307 tool calls in a 12 h soak (Table 8b); 6/7 tools, 10/12 quiz in the suite; no JSON-schema support, so use LFM2-8B-A1B CPU or Gemma 4 E4B App Lab (also 0 freezes) where you need it |
+| 💻 Coding, fast | Qwen2.5-Coder-7B, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off | 37/41 Python, 35/39 TypeScript, 30/38 Go, 25/39 Rust at 26-32 s/task, 0 freezes in about 600 coding tasks on 1096; only 1/7 tools, so for code completion, not as an assistant. On 1089 it froze the NPU 11 times (§4.12) |
+| 💻 Coding, best score | gpt-oss-20b (MXFP4), llama.cpp, CPU | 39/41 HumanEval subset (95%), but 91 s/task and 12 GB; 85 / 87 / 82% in TypeScript / Go / Rust. Gemma 4 12B CPU and Muse Glimmer 30B CPU also reach 39/41 in Python, at 155 and 404 s/task; §4.12 |
+| 🤖 Agentic coding (edit files, run tests) | none | Best was 22 of 225 (10%) in Aider Polyglot; no model here is usable for it (§4.12) |
 | ⚡ Lowest latency | LFM2.5-1.2B, llama.cpp, NPU | 29 t/s, 1264 t/s prefill, 6/7 tools, 2.5 GB |
 | 🛡️ No NPU (stability first) | LFM2-8B-A1B, llama.cpp, CPU | 24.0 t/s over a 12 h soak with 0 freezes and 504/504 tool calls, 6/7 tools, no NPU involvement |
 | 👁️ Vision, speed | Qwen3.5-4B, NPU + CPU image encoder | 3/4 images, 3.9 s/image, 7/7 tools |
 | 👁️ Vision, quality | Ministral 3 8B, NPU + CPU image encoder | 3/4 images, 14.3 s/image, 7/7 tools, 11/12 quiz |
 | 🏅 Vendor-supported path | Gemma 4 E4B via Arduino App Lab | 7/7 tools, 11/12 quiz, 9.8 t/s, 359 t/s prefill, 0 freezes in a 12 h soak; fails on plain llama.cpp |
-| 💻 Coding | gpt-oss-20b (MXFP4), llama.cpp, CPU | 39/41 HumanEval subset (95%), 91 s/task, needs 12 GB; 85 / 87 / 82% in TypeScript / Go / Rust, best in Go; tied in Python: Gemma 4 12B CPU 39/41 at 155 s/task, best in TypeScript (90%), and Muse Glimmer 30B CPU 39/41 at 404 s/task; close second: Qwen3-30B-A3B CPU 37/41 at 36 s/task; best on the NPU: Gemma 4 E4B via App Lab 36/41 at 48 s/task; fastest good: Qwen3-4B-2507 NPU 35/41 at 27 s/task; §4.12 |
-| 🧠 Best answers, no NPU | Qwen3-30B-A3B-Instruct-2507 (Q2_K), llama.cpp, CPU | 7/7 tools, 12/12 quiz, 10 t/s, but 13 t/s prefill (a 1.7k-token prompt takes 2 min) and 12 GB |
+| 🧠 Best answers, short prompts | Qwen3-30B-A3B-Instruct-2507 (Q2_K), llama.cpp, CPU | 7/7 tools, 12/12 quiz, 37/41 Python at 36 s/task, 10 t/s, but 13 t/s prefill (a 1.7k-token prompt takes 2 min) and 12 GB, so nothing else fits beside it; for long prompts use an NPU model (hundreds of t/s prefill) |
 | 🎯 Vision, accuracy | Gemma 3 4B | 4/4 images, but 27.7 s/image and 1/7 tools |
 
 **Setting for any llama.cpp deployment here:** `GGML_HEXAGON_MBUF=256,256` (no speed cost, removes random
@@ -196,8 +198,9 @@ Table 1. Each model's run with the highest tools+quiz score (wedged or crashed r
 
 Not recommended on this board: dense 8-9B models (slower without accuracy gains over the 4B models), Granite 4
 H Tiny (froze the board), OLMoE-1B-7B and Phi-mini-MoE (fast but 1/7 tool calls), Genie Qwen3-VL-8B (hangs on a
-~1.7k-token prompt), Qwen2.5-Coder-7B and -3B on the NPU (the 7B froze it 16 times in 4.3 h of coding, the 3B
-about every 8 minutes; §4.12), and DeepSeek-Coder-V2-Lite as a long-running server (on the CPU it slows to about
+~1.7k-token prompt), any NPU model on stock kernel 1089 (Qwen2.5-Coder-7B froze it 16 times in 4.3 h of coding,
+the 3B about every 8 minutes; §4.12), Qwen2.5-Coder-3B on the NPU with HMX on even on 1096 (wrong output,
+llama.cpp #36109; fine with `GGML_HEXAGON_NHMX=0`), and DeepSeek-Coder-V2-Lite as a long-running server (on the CPU it slows to about
 1 t/s after 12 to 35 requests until restarted; §4.12).
 
 **Models added in November** (build `d5bbcd1`, all with `GGML_HEXAGON_MBUF=256,256`):
