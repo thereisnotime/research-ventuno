@@ -974,6 +974,10 @@ Table 10. Go, Rust and TypeScript results.
 | Qwen3.5-4B (Q4_0), kernel 1096 ¹³ | llama.cpp NPU | TypeScript | 28 of 39 (72%) | 32 | 22 | 38 | 1 | 2 | 17 |
 | Qwen3.5-4B (Q4_0), kernel 1096 ¹³ | llama.cpp NPU | Go | 25 of 38 (66%) | 23 | 4 | 30 | 1 | 6 | 34 |
 | Qwen3.5-4B (Q4_0), kernel 1096 ¹³ | llama.cpp NPU | Rust | 26 of 39 (67%) | 24 | 22 | 30 | 2 | 3 | 25 |
+| Qwen3.5-4B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Python (Table 9) | 35 of 41 (85%) | 32 | 28 | | 2 | | 29 |
+| Qwen3.5-4B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | TypeScript | 28 of 39 (72%) | 29 | 22 | 36 | 2 | 2 | 23 |
+| Qwen3.5-4B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Go | 26 of 38 (68%) | 22 | 0 | 31 | 0 | 4 | 39 |
+| Qwen3.5-4B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Rust | 27 of 39 (69%) | 22 | 21 | 31 | 1 | 5 | 31 |
 | Qwen3-4B-2507 | llama.cpp NPU | Python (Table 9) | 35 of 41 (85%) | 35 | 18 | | 0 | | 27 |
 | Qwen3-4B-2507 | llama.cpp NPU | TypeScript | 30 of 39 (77%) | 31 | 20 | 36 | 2 | 0 | 16 |
 | Qwen3-4B-2507 | llama.cpp NPU | Go | 30 of 38 (79%) | 30 | 20 | 38 | 1 | 1 | 43 |
@@ -1143,6 +1147,8 @@ Runs added on 2026-11-29 to 12-04, split over three boards (VENI, VIDI, VICI):
   `7635c1f` with `GGML_HEXAGON_NHMX=0`, compared with their 1089 runs: Qwen3-4B 30 / 31 / 29 (was 30 / 30 / 27),
   FrogNano-4B 29 / 28 / 24 (was 29 / 26 / 22), LFM2.5-1.2B 12 / 6 / 5 (was 13 / 7 / 5). The same or a little
   better, no wedge in 705 tasks, and mostly faster per task than on 1089 even without HMX.
+  Qwen3.5-4B, compared with its HMX-on run on 1096 (`6db905f`): 28 / 26 / 27 (was 28 / 25 / 26), at 23 to 39 s
+  per task against 17 to 34 s, so here HMX off costs about a quarter more time for the same score.
 
 **Aider Polyglot.** The first attempt produced no results. Qwen3-30B-A3B (CPU, VIDI, phases 46 and 48, 11-30 to 12-06) and Qwen3-4B (NPU,
 VICI, phase 47, 11-30 to 12-06) were served by the boards for Aider, which ran on a separate workstation
