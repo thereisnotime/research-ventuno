@@ -978,6 +978,10 @@ Table 10. Go, Rust and TypeScript results.
 | Qwen3-4B-2507 | llama.cpp NPU | TypeScript | 30 of 39 (77%) | 31 | 20 | 36 | 2 | 0 | 16 |
 | Qwen3-4B-2507 | llama.cpp NPU | Go | 30 of 38 (79%) | 30 | 20 | 38 | 1 | 1 | 43 |
 | Qwen3-4B-2507 | llama.cpp NPU | Rust | 27 of 39 (69%) | 27 | 10 | 34 | 1 | 0 | 32 |
+| Qwen3-4B-2507, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Python (Table 9) | 35 of 41 (85%) | 35 | 21 | | 0 | | 24 |
+| Qwen3-4B-2507, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | TypeScript | 30 of 39 (77%) | 33 | 20 | 37 | 0 | 0 | 18 |
+| Qwen3-4B-2507, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Go | 31 of 38 (82%) | 31 | 23 | 37 | 1 | 0 | 39 |
+| Qwen3-4B-2507, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Rust | 29 of 39 (74%) | 29 | 12 | 35 | 1 | 0 | 28 |
 | Qwen2.5-Coder-7B | llama.cpp NPU | Python (Table 9) | 34 of 41 (83%) | 32 | 22 | | 0 | | 31 |
 | Qwen2.5-Coder-7B | llama.cpp NPU | TypeScript | 33 of 39 (85%) ⁶ | 30 | 22 | 37 | 1 | 0 | 18 |
 | Qwen2.5-Coder-7B | llama.cpp NPU | Go | 29 of 38 (76%) ⁶ | 26 | 16 | 36 | 1 | 0 | 45 |
@@ -1002,6 +1006,10 @@ Table 10. Go, Rust and TypeScript results.
 | FrogNano-4B | llama.cpp NPU | TypeScript | 29 of 39 (74%) | 29 | 21 | 37 | 1 | 2 | 26 |
 | FrogNano-4B | llama.cpp NPU | Go | 26 of 38 (68%) | 25 | 6 | 33 | 0 | 6 | 49 |
 | FrogNano-4B | llama.cpp NPU | Rust | 22 of 39 (56%) | 23 | 23 | 32 | 3 | 2 | 32 |
+| FrogNano-4B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Python (Table 9) | 34 of 41 (83%) | 34 | 31 | | 3 | | 29 |
+| FrogNano-4B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | TypeScript | 29 of 39 (74%) | 29 | 19 | 37 | 1 | 4 | 23 |
+| FrogNano-4B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Go | 28 of 38 (74%) | 25 | 5 | 35 | 0 | 4 | 41 |
+| FrogNano-4B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Rust | 24 of 39 (62%) | 24 | 24 | 30 | 2 | 3 | 27 |
 | LFM2-8B-A1B (MoE) | llama.cpp CPU | Python (Table 9) | 29 of 41 (71%) | 31 | 17 | | 1 | | 13 |
 | LFM2-8B-A1B (MoE) | llama.cpp CPU | TypeScript | 24 of 39 (62%) | 26 | 10 | 37 | 1 | 1 | 13 |
 | LFM2-8B-A1B (MoE) | llama.cpp CPU | Go | 19 of 38 (50%) | 16 | 10 | 30 | 1 | 0 | 17 |
@@ -1010,6 +1018,10 @@ Table 10. Go, Rust and TypeScript results.
 | LFM2.5-1.2B | llama.cpp NPU | TypeScript | 13 of 39 (33%) | 17 | 6 | 33 | 1 | 0 | 11 |
 | LFM2.5-1.2B | llama.cpp NPU | Go | 7 of 38 (18%) | 5 | 1 | 13 | 0 | 0 | 14 |
 | LFM2.5-1.2B | llama.cpp NPU | Rust | 5 of 39 (13%) | 5 | 2 | 11 | 1 | 0 | 9 |
+| LFM2.5-1.2B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Python (Table 9) | 16 of 41 (39%) | 20 | 10 | | 1 | | 8 |
+| LFM2.5-1.2B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | TypeScript | 12 of 39 (31%) | 17 | 5 | 29 | 1 | 0 | 8 |
+| LFM2.5-1.2B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Go | 6 of 38 (16%) | 6 | 3 | 17 | 1 | 0 | 11 |
+| LFM2.5-1.2B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Rust | 5 of 39 (13%) | 3 | 2 | 11 | 1 | 0 | 7 |
 | Qwen3-4B-Thinking-2507 (stopped early) | llama.cpp CPU | Go | 4 of 38 (11%) | 0 | 0 | | 0 | 71 | 572 |
 | Qwen3-4B-Thinking-2507 (stopped early) | llama.cpp CPU | Rust | 3 of 39 (8%) | 1 of 3 | 1 of 3 | | 0 | 34 | 567 |
 | Qwen3-4B-Thinking-2507, 12k | llama.cpp CPU | Python (Table 9, 8k) | 36 of 41 (88%) | 37 | 36 | | 0 | | 1062 |
@@ -1127,6 +1139,10 @@ Runs added on 2026-11-29 to 12-04, split over three boards (VENI, VIDI, VICI):
   With the older `b12244` on 1096 it answers correctly again (30 of 41) but wedges the NPU 10 times, as on 1089.
   With the latest llama.cpp and HMX turned off (`GGML_HEXAGON_NHMX=0`) it passes 34 of 41 with no wedge, at 17 s
   per task, the same score as on the CPU (34, at 30 s per task).
+- **TypeScript, Go and Rust with HMX off on 1096 (12-28/29).** Qwen3-4B-2507, FrogNano-4B and LFM2.5-1.2B on
+  `7635c1f` with `GGML_HEXAGON_NHMX=0`, compared with their 1089 runs: Qwen3-4B 30 / 31 / 29 (was 30 / 30 / 27),
+  FrogNano-4B 29 / 28 / 24 (was 29 / 26 / 22), LFM2.5-1.2B 12 / 6 / 5 (was 13 / 7 / 5). The same or a little
+  better, no wedge in 705 tasks, and mostly faster per task than on 1089 even without HMX.
 
 **Aider Polyglot.** The first attempt produced no results. Qwen3-30B-A3B (CPU, VIDI, phases 46 and 48, 11-30 to 12-06) and Qwen3-4B (NPU,
 VICI, phase 47, 11-30 to 12-06) were served by the boards for Aider, which ran on a separate workstation
