@@ -966,6 +966,10 @@ Table 10. Go, Rust and TypeScript results.
 | Qwen3.5-9B (Q4_0), kernel 1096 ¹³ | llama.cpp NPU | TypeScript | 30 of 39 (77%) | 30 | 27 | 39 | 1 | 1 | 30 |
 | Qwen3.5-9B (Q4_0), kernel 1096 ¹³ | llama.cpp NPU | Go | 29 of 38 (76%) | 31 | 17 | 33 | 1 | 7 | 82 |
 | Qwen3.5-9B (Q4_0), kernel 1096 ¹³ | llama.cpp NPU | Rust | 28 of 39 (72%) | 28 | 23 | 32 | 1 | 4 | 50 |
+| Qwen3.5-9B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Python (Table 9) | 34 of 41 (83%) | 36 | 12 | | 0 | | 50 |
+| Qwen3.5-9B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | TypeScript | 33 of 39 (85%) | 31 | 28 | 38 | 1 | 2 | 37 |
+| Qwen3.5-9B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Go | 27 of 38 (71%) | 31 | 20 | 29 | 1 | 6 | 84 |
+| Qwen3.5-9B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Rust | 27 of 39 (69%) | 28 | 19 | 33 | 1 | 2 | 59 |
 | Qwen3.5-4B (Q4_0) | llama.cpp CPU | Python (Table 9) | 32 of 41 (78%) | 32 | 27 | | 2 | | 52 |
 | Qwen3.5-4B (Q4_0) | llama.cpp CPU | TypeScript | 29 of 39 (74%) | 28 | 25 | 37 | 3 | 3 | 38 |
 | Qwen3.5-4B (Q4_0) | llama.cpp CPU | Go | 26 of 38 (68%) | 21 | 0 ¹⁰ | 29 | 0 | 4 | 64 |
@@ -990,6 +994,10 @@ Table 10. Go, Rust and TypeScript results.
 | Qwen2.5-Coder-7B | llama.cpp NPU | TypeScript | 33 of 39 (85%) ⁶ | 30 | 22 | 37 | 1 | 0 | 18 |
 | Qwen2.5-Coder-7B | llama.cpp NPU | Go | 29 of 38 (76%) ⁶ | 26 | 16 | 36 | 1 | 0 | 45 |
 | Qwen2.5-Coder-7B | llama.cpp NPU | Rust | 24 of 39 (62%) ⁶ | 24 | 19 | 32 | 2 | 0 | 20 |
+| Qwen2.5-Coder-7B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Python (Table 9) | 37 of 41 (90%) | 38 | 27 | | 0 | | 32 |
+| Qwen2.5-Coder-7B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | TypeScript | 35 of 39 (90%) | 33 | 24 | 39 | 1 | 0 | 22 |
+| Qwen2.5-Coder-7B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Go | 30 of 38 (79%) | 28 | 16 | 37 | 1 | 0 | 43 |
+| Qwen2.5-Coder-7B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Rust | 25 of 39 (64%) | 27 | 21 | 33 | 2 | 0 | 24 |
 | DeepSeek-Coder-V2-Lite (MoE) | llama.cpp CPU | Python (Table 9) | 34 of 41 (83%) | 32 of 39 | 11 | | 0 | | 43 |
 | DeepSeek-Coder-V2-Lite (MoE) | llama.cpp CPU | TypeScript | 32 of 39 (82%) ⁷ | 32 | 25 | 38 | 4 | 0 | 40 |
 | DeepSeek-Coder-V2-Lite (MoE) | llama.cpp CPU | Go | 25 of 38 (66%) ⁷ | 27 | 6 | 36 | 1 | 0 | 62 |
@@ -1149,6 +1157,9 @@ Runs added on 2026-11-29 to 12-04, split over three boards (VENI, VIDI, VICI):
   better, no wedge in 705 tasks, and mostly faster per task than on 1089 even without HMX.
   Qwen3.5-4B, compared with its HMX-on run on 1096 (`6db905f`): 28 / 26 / 27 (was 28 / 25 / 26), at 23 to 39 s
   per task against 17 to 34 s, so here HMX off costs about a quarter more time for the same score.
+  Qwen2.5-Coder-7B: 35 / 30 / 25 (was 33 / 29 / 24 on 1089 with 11 wedges), and its 35 of 39 in TypeScript ties
+  Gemma 4 12B on the CPU for the best TypeScript score in this table, at 22 s per task against 118 s. Qwen3.5-9B:
+  33 / 27 / 27 against 30 / 29 / 28 with HMX on, so within run-to-run noise. No wedge in either run (515 tasks).
 
 **Aider Polyglot.** The first attempt produced no results. Qwen3-30B-A3B (CPU, VIDI, phases 46 and 48, 11-30 to 12-06) and Qwen3-4B (NPU,
 VICI, phase 47, 11-30 to 12-06) were served by the boards for Aider, which ran on a separate workstation
