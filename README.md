@@ -729,6 +729,7 @@ Table 8b. 12-hour soaks, one per engine.
 | Qwen3.5-4B, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off ⁶ | 2084 | 0 | **0** | 14.3 (13.9–14.7) | 297/297 | 43–52 | 3591 | 19 / 29 s |
 | Qwen3.5-9B, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off ⁶ | 1298 | 0 | **0** | 8.4 (8.2–8.6) | 185/185 | 38–46 | 5908 | 31 / 48 s |
 | Qwen2.5-Coder-7B, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off ⁷ | 1434 | 0 | **0** | 9.8 (9.6–10.0) | 0/204 | 40–48 | 5120 | 28 / 42 s |
+| Ministral 3 8B, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off ⁸ | 1145 | 0 | **0** | 8.0 (7.9–8.2) | 163/163 | 41–54 | 5869 | 35 / 76 s |
 
 - **None of the three froze** and none slowed down: the average of the last 100 long answers is within about 1% of
   the first 100 in every run, and pinned NPU memory stayed flat (no leak).
@@ -767,6 +768,9 @@ Table 8b. 12-hour soaks, one per engine.
 - ⁷ Qwen2.5-Coder-7B (VICI, 12-29/30, 12 hours), the fast coding pick in §4.2. No freeze and no failed request
   in 1434 requests, on top of about 600 coding tasks on 1096 without a freeze. It made none of the 204 tool calls:
   it answers them with text, as in the suite (1/7 tools), so use it for code, not as an assistant.
+- ⁸ Ministral 3 8B (VICI, 12-30, 12 hours). No freeze, no failed request and every tool call made, unlike
+  Coder-7B. It is slower than Qwen3.5-9B (8.0 against 8.4 t/s) on about the same pinned memory. This run and the
+  ones above it used llama-server's default 8 GB prompt cache; runs from 12-31 on use `--cache-ram 0` (§4.2).
 
 ### 4.12 Coding test
 
