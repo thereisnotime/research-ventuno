@@ -193,8 +193,13 @@ Table 1. Each model's run with the highest tools+quiz score (wedged or crashed r
 | 🧠 Best answers, short prompts | Qwen3-30B-A3B-Instruct-2507 (Q2_K), llama.cpp, CPU | 7/7 tools, 12/12 quiz, 37/41 Python at 36 s/task, 10 t/s, but 13 t/s prefill (a 1.7k-token prompt takes 2 min) and 12 GB, so nothing else fits beside it; for long prompts use an NPU model (hundreds of t/s prefill) |
 | 🎯 Vision, accuracy | Gemma 3 4B | 4/4 images, but 27.7 s/image and 1/7 tools |
 
-**Setting for any llama.cpp deployment here:** `GGML_HEXAGON_MBUF=256,256` (no speed cost, removes random
-`fastrpc_mmap` failures; §4.10). The main result tables predate this finding and ran with the defaults.
+**Settings for any llama.cpp deployment here:** `GGML_HEXAGON_MBUF=256,256` (no speed cost, removes random
+`fastrpc_mmap` failures; §4.10), and `--cache-ram 0` or a small value for `llama-server`. By default it keeps up to
+8 GB of old prompts in RAM, on top of what the NPU pins: Qwen3-4B-2507 on the NPU sat at 8.5 GB of host RAM after
+12 hours of soak. With Ministral 3 14B on the NPU (8.8 GB pinned) the same cache ran VENI out of memory, and the
+second time the board froze until a power cycle (2026-12-30). Keep NPU models at or below about 5.5 GB (the 9B
+Q4_0 models); the soak runner skips larger ones since. The main result tables predate both findings and ran with
+the defaults.
 
 Not recommended on this board: dense 8-9B models (slower without accuracy gains over the 4B models), Granite 4
 H Tiny (froze the board), OLMoE-1B-7B and Phi-mini-MoE (fast but 1/7 tool calls), Genie Qwen3-VL-8B (hangs on a

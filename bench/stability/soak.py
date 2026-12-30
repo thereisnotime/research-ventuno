@@ -326,9 +326,10 @@ if engine == "llama":
             save_state(); os.execv("/usr/bin/python3", ["python3", __file__])
         os.rename(model + ".part", model)
     if P.get("dev", "npu") == "npu" and os.path.getsize(model) > NPU_MAX_MODEL:
-        # The NPU pins about 1.1x the file size in DMA buffers that the kernel can't reclaim, and llama-server keeps
-        # another ~6 GB on the host. Ministral 3 14B (7.8 GB file, 8.8 GB pinned) went past the 15 GB of RAM: one
-        # OOM kill, then a freeze the watchdog did not reset and that needed a power cycle (VENI 2026-12-30).
+        # The NPU pins about 1.1x the file size in DMA buffers that the kernel can't reclaim. Ministral 3 14B (7.8 GB
+        # file, 8.8 GB pinned) plus llama-server's prompt cache went past the 15 GB of RAM: one OOM kill, then a
+        # freeze the watchdog did not reset and that needed a power cycle (VENI 2026-12-30). The cache is off now
+        # (--cache-ram 0 below), but nothing that large has been shown to run safely here.
         # The largest model that has run here for days is 5.3 GB (Qwen3.5-9B Q4_0).
         log({"event": "skipped", "reason": f"model is {os.path.getsize(model) / 1e9:.1f} GB, over the NPU limit"})
         state = {"phase": state["phase"] + 1}
@@ -339,6 +340,9 @@ if engine == "llama":
     dev = ["-dev", "HTP0,HTP1,HTP2,HTP3", "-ngl", "99"] if P.get("dev", "npu") == "npu" else ["-dev", "none", "-ngl", "0"]
     srv = subprocess.Popen([f"{llama}/bin/llama-server", "-m", model, "--alias", "m", *dev, "-fa", "on", "-t", "4",
                             "-c", str(P.get("ctx", 4096)), "--jinja", "--host", "0.0.0.0", "--port", str(port), "--no-webui",
+                            # llama-server keeps up to 8 GB of old prompts in host RAM by default (--cache-ram 8192), on
+                            # top of what the NPU pins; that ran VENI out of memory with Ministral 3 14B (2026-12-30)
+                            *([] if "--cache-ram" in P.get("server_args", []) else ["--cache-ram", "0"]),
                             *P.get("server_args", [])],
                            env=env, stdout=open(f"{HOME}/server-{P['name']}.log", "a"), stderr=subprocess.STDOUT)
 elif engine == "genie":
