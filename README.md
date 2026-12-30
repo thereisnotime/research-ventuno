@@ -808,6 +808,7 @@ Table 9. Coding results, 41 tasks per variant.
 | Gemma 4 26B-A4B (MoE, Q2_K) | llama.cpp CPU | 38 (93%) | 38 | 9 ¹¹ | 9 | 0 | 1.7 | 0 | 91 |
 | Qwen2.5-Coder-7B, kernel 1096 ¹⁵ | llama.cpp NPU | 37 (90%) | **38** | 27 | 26 | 0 | 5.7 | **0** | 26 |
 | Qwen2.5-Coder-7B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | 37 (90%) | **38** | 27 | 25 | 0 | 5.7 | 0 | 32 |
+| Ministral 3 8B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁷ | llama.cpp NPU | 37 (90%) | 37 | 13 | 13 | 0 | 7.4 | 0 | 45 |
 | Qwen3-4B-Thinking-2507, 8k | llama.cpp CPU | 36 (88%) | **37** | **36** | **34** | 0 | 4.4 | 0 | 1062 |
 | Gemma 4 E4B | App Lab (NPU) | 36 (88%) | **37** | 27 | 24 | 0 | 6.2 | 0 ⁵ | 48 |
 | Gemma 4 E4B (QAT Q4_0) | llama.cpp CPU | 36 (88%) | **38** | 27 | 25 | 0 | 6.0 | 0 | 83 |
@@ -816,6 +817,8 @@ Table 9. Coding results, 41 tasks per variant.
 | Qwen3-4B-2507 | llama.cpp NPU | 35 (85%) | 35 | 18 | 17 | 0 | 6.8 | 1 | 27 |
 | Qwen3-4B-2507, kernel 1096 ¹⁵ | llama.cpp NPU | 35 (85%) | 34 | 19 | 21 | 2 | 7.4 | 0 | 20 |
 | Qwen3-4B-2507, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | 35 (85%) | 35 | 21 | 21 | 0 | 7.4 | 0 | 24 |
+| Marlin-9B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁷ | llama.cpp NPU | 35 (85%) | 36 | 28 | 26 | 1 | 6.5 | 0 | 27 |
+| Ministral 3 14B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁷ | llama.cpp NPU | 35 (85%) | 34 | 23 | 22 | 1 | 6.7 | 0 | 68 |
 | Granite 4.2 3B, 8k | llama.cpp CPU | 34 (83%) | 34 | 29 | 30 | 1 | 6.3 | 0 | 203 |
 | Qwen3.5-9B (Q4_0) | llama.cpp CPU | 34 (83%) | **37** | 16 ⁹ | 15 | 0 | 4.4 | 0 | 84 |
 | Qwen3.5-9B (Q4_0), kernel 1096 | llama.cpp NPU | 34 (83%) | 34 | 12 | 13 | 0 | 4.3 | 0 ¹³ | 46 |
@@ -831,6 +834,8 @@ Table 9. Coding results, 41 tasks per variant.
 | Qwen3.5-4B (Q4_0), kernel 1096 | llama.cpp NPU | 33 (80%) | 31 | 27 | 24 | 2 | 5.7 | 0 ¹³ | 26 |
 | Qwen3.5-4B (Q4_0) | llama.cpp CPU | 32 (78%) | 32 | 27 | 24 | 2 | 5.2 | 0 | 52 |
 | Qwen2.5-Coder-3B | llama.cpp CPU | 34 (83%) | 33 | 17 | 16 | 0 | 6.2 | 0 | 30 |
+| Marlin-4B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁷ | llama.cpp NPU | 32 (78%) | 30 | 15 | 17 | 1 | 5.5 | 0 | 17 |
+| Ministral 3 3B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁷ | llama.cpp NPU | 31 (76%) | 33 | 16 | 15 | 1 | 7.6 | 0 | 22 |
 | Qwen2.5-Coder-3B | llama.cpp NPU | 30 (73%) | 33 | 15 | 13 | 0 | 6.6 | **10** | 18 |
 | Qwen2.5-Coder-3B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | 34 (83%) | 36 | 15 | 14 | 0 | 6.5 | 0 | 17 |
 | Qwen2.5-Coder-3B, kernel 1096, `b12244` ¹⁶ | llama.cpp NPU | 30 (73%) | 30 | 16 | 13 | 0 | 5.8 | **10** | 22 |
@@ -862,6 +867,13 @@ its asserts in `def test_...()` in 17 of 41 self-test replies, as it did on the 
 ¹⁵ Reruns of five earlier NPU models on kernel `6.8.0-1096-qcom` with llama.cpp `6db905f` (VIDI, 12-27/28), with a
 `systemctl reboot` after each run, all of which came back on their own. No wedges and no resets in 410 tasks. The
 kernel 1089 rows above them used llama.cpp `b12244` or older.
+¹⁷ Kernel 1096, `7635c1f`, HMX off, 12-29/30, no wedges and no resets in 410 tasks. Marlin-4B and -9B are SimeronAI's
+fine-tunes of Qwen3.5-4B and -9B, converted to Q4_0 here (their tokenizer config needs Qwen3.5's to convert). Against
+their base models in the same setup, Marlin-4B scores 32 against 35, and Marlin-9B 35 against 34 at about half the
+time per task (27 s against 50 s). Ministral 3 Instruct 2512 is from unsloth's Q4_0 files. Ministral 3 8B ties
+Qwen2.5-Coder-7B in Python, but most of the asserts it writes are wrong: they fail on the reference solution too.
+Ministral 3 14B (7.8 GB, 8.8 GB pinned on the NPU) is the largest model run on the NPU here and too large for the
+board: in its Go/Rust/TypeScript half it ran out of memory once and then froze VENI until a power cycle (§4.2).
 ¹⁶ Not a model result: llama.cpp `6db905f` computes Qwen2.5-Coder-3B (Q4_0) wrongly on the NPU. Most replies
 ignore the prompt ("**Created Question**: ...") or rename the function. On the same build and model file the CPU
 answers correctly and identically twice at temperature 0; the NPU gave two different wrong answers to the same
@@ -995,6 +1007,10 @@ Table 10. Go, Rust and TypeScript results.
 | Qwen3.5-9B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | TypeScript | 33 of 39 (85%) | 31 | 28 | 38 | 1 | 2 | 37 |
 | Qwen3.5-9B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Go | 27 of 38 (71%) | 31 | 20 | 29 | 1 | 6 | 84 |
 | Qwen3.5-9B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Rust | 27 of 39 (69%) | 28 | 19 | 33 | 1 | 2 | 59 |
+| Marlin-9B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁸ | llama.cpp NPU | Python (Table 9) | 35 of 41 (85%) | 36 | 28 | | 1 | | 27 |
+| Marlin-9B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁸ | llama.cpp NPU | TypeScript | 32 of 39 (82%) | 30 | 24 | 38 | 1 | 0 | 28 |
+| Marlin-9B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁸ | llama.cpp NPU | Go | 28 of 38 (74%) | 22 | 8 | 36 | 2 | 3 | 60 |
+| Marlin-9B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁸ | llama.cpp NPU | Rust | 27 of 39 (69%) | 26 | 20 | 35 | 3 | 0 | 32 |
 | Qwen3.5-4B (Q4_0) | llama.cpp CPU | Python (Table 9) | 32 of 41 (78%) | 32 | 27 | | 2 | | 52 |
 | Qwen3.5-4B (Q4_0) | llama.cpp CPU | TypeScript | 29 of 39 (74%) | 28 | 25 | 37 | 3 | 3 | 38 |
 | Qwen3.5-4B (Q4_0) | llama.cpp CPU | Go | 26 of 38 (68%) | 21 | 0 ¹⁰ | 29 | 0 | 4 | 64 |
@@ -1007,6 +1023,10 @@ Table 10. Go, Rust and TypeScript results.
 | Qwen3.5-4B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | TypeScript | 28 of 39 (72%) | 29 | 22 | 36 | 2 | 2 | 23 |
 | Qwen3.5-4B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Go | 26 of 38 (68%) | 22 | 0 | 31 | 0 | 4 | 39 |
 | Qwen3.5-4B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Rust | 27 of 39 (69%) | 22 | 21 | 31 | 1 | 5 | 31 |
+| Marlin-4B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁸ | llama.cpp NPU | Python (Table 9) | 32 of 41 (78%) | 30 | 15 | | 1 | | 17 |
+| Marlin-4B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁸ | llama.cpp NPU | TypeScript | 33 of 39 (85%) | 28 | 18 | 37 | 3 | 0 | 18 |
+| Marlin-4B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁸ | llama.cpp NPU | Go | 22 of 38 (58%) | 25 | 1 | 29 | 0 | 5 | 33 |
+| Marlin-4B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁸ | llama.cpp NPU | Rust | 22 of 39 (56%) | 20 | 14 | 34 | 1 | 2 | 18 |
 | Qwen3-4B-2507 | llama.cpp NPU | Python (Table 9) | 35 of 41 (85%) | 35 | 18 | | 0 | | 27 |
 | Qwen3-4B-2507 | llama.cpp NPU | TypeScript | 30 of 39 (77%) | 31 | 20 | 36 | 2 | 0 | 16 |
 | Qwen3-4B-2507 | llama.cpp NPU | Go | 30 of 38 (79%) | 30 | 20 | 38 | 1 | 1 | 43 |
@@ -1023,6 +1043,18 @@ Table 10. Go, Rust and TypeScript results.
 | Qwen2.5-Coder-7B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | TypeScript | 35 of 39 (90%) | 33 | 24 | 39 | 1 | 0 | 22 |
 | Qwen2.5-Coder-7B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Go | 30 of 38 (79%) | 28 | 16 | 37 | 1 | 0 | 43 |
 | Qwen2.5-Coder-7B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Rust | 25 of 39 (64%) | 27 | 21 | 33 | 2 | 0 | 24 |
+| Ministral 3 14B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁸ | llama.cpp NPU | Python (Table 9) | 35 of 41 (85%) | 34 | 23 | | 1 | | 68 |
+| Ministral 3 14B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁸ | llama.cpp NPU | TypeScript | 33 of 39 (85%) | 9 of 9 | 4 of 9 | 37 | 0 | 0 | 33 |
+| Ministral 3 14B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁸ | llama.cpp NPU | Go | 28 of 38 (74%) | 30 | 16 | 35 | 1 | 0 | 76 |
+| Ministral 3 14B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁸ | llama.cpp NPU | Rust | 23 of 39 (59%) | 26 | 16 | 29 | 2 | 0 | 53 |
+| Ministral 3 8B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁸ | llama.cpp NPU | Python (Table 9) | 37 of 41 (90%) | 37 | 13 | | 0 | | 45 |
+| Ministral 3 8B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁸ | llama.cpp NPU | TypeScript | 27 of 39 (69%) | 34 | 16 | 38 | 2 | 0 | 34 |
+| Ministral 3 8B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁸ | llama.cpp NPU | Go | 26 of 38 (68%) | 26 | 19 | 32 | 2 | 0 | 61 |
+| Ministral 3 8B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁸ | llama.cpp NPU | Rust | 19 of 39 (49%) | 22 | 10 | 29 | 1 | 0 | 47 |
+| Ministral 3 3B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁸ | llama.cpp NPU | Python (Table 9) | 31 of 41 (76%) | 33 | 16 | | 1 | | 22 |
+| Ministral 3 3B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁸ | llama.cpp NPU | TypeScript | 19 of 39 (49%) | 26 | 7 | 21 | 1 | 1 | 20 |
+| Ministral 3 3B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁸ | llama.cpp NPU | Go | 18 of 38 (47%) | 19 | 18 | 29 | 6 | 0 | 30 |
+| Ministral 3 3B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁸ | llama.cpp NPU | Rust | 16 of 39 (41%) | 18 | 5 | 28 | 1 | 0 | 21 |
 | DeepSeek-Coder-V2-Lite (MoE) | llama.cpp CPU | Python (Table 9) | 34 of 41 (83%) | 32 of 39 | 11 | | 0 | | 43 |
 | DeepSeek-Coder-V2-Lite (MoE) | llama.cpp CPU | TypeScript | 32 of 39 (82%) ⁷ | 32 | 25 | 38 | 4 | 0 | 40 |
 | DeepSeek-Coder-V2-Lite (MoE) | llama.cpp CPU | Go | 25 of 38 (66%) ⁷ | 27 | 6 | 36 | 1 | 0 | 62 |
@@ -1094,6 +1126,12 @@ reply repeats the prompt's import block it writes `""fmt"` instead of `"fmt"`, w
 does this on the CPU too, but only in 4 of 38 replies, so the NPU makes it much more frequent even with HMX off;
 TypeScript and Rust are about the same on both. The Go self-test programs fail on both for a different reason: 33
 (NPU) and 36 (CPU) of 38 have no `func main`.
+
+¹⁸ Kernel 1096, `7635c1f`, HMX off, 12-29/30; see ¹⁷ under Table 9. No wedges. Marlin-4B beats its base Qwen3.5-4B in
+TypeScript (33 against 28) and loses in Go (22 against 26) and Rust (22 against 27); Marlin-9B matches Qwen3.5-9B
+in all three. Ministral 3 3B imports packages that don't exist (`import { sort } from 'util'`, `mathjs`), so only
+21 of its 39 TypeScript replies compile. Ministral 3 14B's run stopped after 202 of 232 tasks when VENI froze (out
+of memory, §4.2): every hidden-test task finished, but only 9 of the 39 TypeScript self-test tasks did.
 
 ![Coding by language](docs/figures/coding-languages.svg)
 
