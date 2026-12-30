@@ -146,6 +146,9 @@ def cpu_bench_ticks():
     return t
 
 
+NPU_MAX_MODEL = 6e9   # bytes; see the check before llama-server starts
+
+
 def used_npu(p):
     return p.get("engine", "llama") != "llama" or p.get("dev", "npu") == "npu"
 
@@ -322,6 +325,14 @@ if engine == "llama":
             state = {"phase": state["phase"] + 1}
             save_state(); os.execv("/usr/bin/python3", ["python3", __file__])
         os.rename(model + ".part", model)
+    if P.get("dev", "npu") == "npu" and os.path.getsize(model) > NPU_MAX_MODEL:
+        # The NPU pins about 1.1x the file size in DMA buffers that the kernel can't reclaim, and llama-server keeps
+        # another ~6 GB on the host. Ministral 3 14B (7.8 GB file, 8.8 GB pinned) went past the 15 GB of RAM: one
+        # OOM kill, then a freeze the watchdog did not reset and that needed a power cycle (VENI 2026-12-30).
+        # The largest model that has run here for days is 5.3 GB (Qwen3.5-9B Q4_0).
+        log({"event": "skipped", "reason": f"model is {os.path.getsize(model) / 1e9:.1f} GB, over the NPU limit"})
+        state = {"phase": state["phase"] + 1}
+        save_state(); os.execv("/usr/bin/python3", ["python3", __file__])
     llama = P.get("llama", "/home/arduino/llama-npu")
     env = dict(os.environ, LD_LIBRARY_PATH=f"{llama}/lib", ADSP_LIBRARY_PATH=f"{llama}/lib",
                GGML_HEXAGON_DEVICES="4", GGML_HEXAGON_MBUF="256,256", **P.get("env", {}))
