@@ -730,6 +730,8 @@ Table 8b. 12-hour soaks, one per engine.
 | Qwen3.5-9B, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off ⁶ | 1298 | 0 | **0** | 8.4 (8.2–8.6) | 185/185 | 38–46 | 5908 | 31 / 48 s |
 | Qwen2.5-Coder-7B, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off ⁷ | 1434 | 0 | **0** | 9.8 (9.6–10.0) | 0/204 | 40–48 | 5120 | 28 / 42 s |
 | Ministral 3 8B, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off ⁸ | 1145 | 0 | **0** | 8.0 (7.9–8.2) | 163/163 | 41–54 | 5869 | 35 / 76 s |
+| Qwen3-30B-A3B-2507 (Q2_K), llama.cpp CPU ⁹ | 1089 | 0 | **0** | 7.2 (5.8–8.4) | 155/155 | 36–48 | 0 | 37 / 68 s |
+| Qwen3-4B-2507, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off, 24 h ¹⁰ | 4805 | 0 | **0** | 15.6 (15.1–16.2) | 686/686 | 36–48 | 3566 | 16 / 26 s |
 
 - **None of the three froze** and none slowed down: the average of the last 100 long answers is within about 1% of
   the first 100 in every run, and pinned NPU memory stayed flat (no leak).
@@ -771,6 +773,13 @@ Table 8b. 12-hour soaks, one per engine.
 - ⁸ Ministral 3 8B (VICI, 12-30, 12 hours). No freeze, no failed request and every tool call made, unlike
   Coder-7B. It is slower than Qwen3.5-9B (8.0 against 8.4 t/s) on about the same pinned memory. This run and the
   ones above it used llama-server's default 8 GB prompt cache; runs from 12-31 on use `--cache-ram 0` (§4.2).
+- ⁹ Qwen3-30B-A3B-2507 (VENI, 12-30/31, 12 hours, `--cache-ram 0`), the best-answers pick in §4.2. No freeze, no
+  failed request, every tool call made. 7.2 t/s under the soak's long answers against 10 t/s in the server test.
+  It was VENI's first run after the freeze of 12-29 (§4.2) and ran on the CPU only.
+- ¹⁰ Qwen3-4B-2507 for 24 hours (VIDI, 12-30/31), with the default 8 GB prompt cache. No freeze in 4805 requests
+  and every one of 686 tool calls made. The cache filled after about 12 hours and llama-server then stayed at
+  8.5-8.6 GB, with 2.4-2.6 GB of RAM left free, flat for the second 12 hours. With `--cache-ram 0` the same
+  server stays at about 0.2 GB, so that is the setting to use beside the NPU's pinned memory.
 
 ### 4.12 Coding test
 
