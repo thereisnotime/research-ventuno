@@ -732,6 +732,7 @@ Table 8b. 12-hour soaks, one per engine.
 | Ministral 3 8B, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off ⁸ | 1145 | 0 | **0** | 8.0 (7.9–8.2) | 163/163 | 41–54 | 5869 | 35 / 76 s |
 | Qwen3-30B-A3B-2507 (Q2_K), llama.cpp CPU ⁹ | 1089 | 0 | **0** | 7.2 (5.8–8.4) | 155/155 | 36–48 | 0 | 37 / 68 s |
 | Qwen3-4B-2507, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off, 24 h ¹⁰ | 4805 | 0 | **0** | 15.6 (15.1–16.2) | 686/686 | 36–48 | 3566 | 16 / 26 s |
+| Marlin-4B, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off ¹¹ | 2176 | 0 | **0** | 14.2 (13.8–14.8) | 310/310 | 42–47 | 3603 | 18 / 29 s |
 
 - **None of the three froze** and none slowed down: the average of the last 100 long answers is within about 1% of
   the first 100 in every run, and pinned NPU memory stayed flat (no leak).
@@ -780,6 +781,9 @@ Table 8b. 12-hour soaks, one per engine.
   and every one of 686 tool calls made. The cache filled after about 12 hours and llama-server then stayed at
   8.5-8.6 GB, with 2.4-2.6 GB of RAM left free, flat for the second 12 hours. With `--cache-ram 0` the same
   server stays at about 0.2 GB, so that is the setting to use beside the NPU's pinned memory.
+- ¹¹ Marlin-4B (VICI, 12-30/31, 12 hours, `--cache-ram 0`), SimeronAI's fine-tune of Qwen3.5-4B (Tables 9 and
+  10). No freeze, no failed request, every tool call made, and the same speed as its base model (14.2 against 14.3
+  t/s). llama-server stayed at 0.16-0.21 GB for the whole run.
 
 ### 4.12 Coding test
 
