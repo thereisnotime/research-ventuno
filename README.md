@@ -733,6 +733,8 @@ Table 8b. 12-hour soaks, one per engine.
 | Qwen3-30B-A3B-2507 (Q2_K), llama.cpp CPU ⁹ | 1089 | 0 | **0** | 7.2 (5.8–8.4) | 155/155 | 36–48 | 0 | 37 / 68 s |
 | Qwen3-4B-2507, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off, 24 h ¹⁰ | 4805 | 0 | **0** | 15.6 (15.1–16.2) | 686/686 | 36–48 | 3566 | 16 / 26 s |
 | Marlin-4B, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off ¹¹ | 2176 | 0 | **0** | 14.2 (13.8–14.8) | 310/310 | 42–47 | 3603 | 18 / 29 s |
+| Marlin-9B, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off ¹¹ | 1314 | 0 | **0** | 8.4 (8.2–8.6) | 187/187 | 38–43 | 5854 | 31 / 48 s |
+| Qwen3-4B-2507, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off, `--cache-ram 0` ¹² | 2250 | 0 | **0** | 15.1 (14.5–15.8) | 321/321 | 37–42 | 3566 | 17 / 27 s |
 
 - **None of the three froze** and none slowed down: the average of the last 100 long answers is within about 1% of
   the first 100 in every run, and pinned NPU memory stayed flat (no leak).
@@ -781,9 +783,13 @@ Table 8b. 12-hour soaks, one per engine.
   and every one of 686 tool calls made. The cache filled after about 12 hours and llama-server then stayed at
   8.5-8.6 GB, with 2.4-2.6 GB of RAM left free, flat for the second 12 hours. With `--cache-ram 0` the same
   server stays at about 0.2 GB, so that is the setting to use beside the NPU's pinned memory.
-- ¹¹ Marlin-4B (VICI, 12-30/31, 12 hours, `--cache-ram 0`), SimeronAI's fine-tune of Qwen3.5-4B (Tables 9 and
-  10). No freeze, no failed request, every tool call made, and the same speed as its base model (14.2 against 14.3
-  t/s). llama-server stayed at 0.16-0.21 GB for the whole run.
+- ¹¹ Marlin-4B (VICI) and Marlin-9B (VIDI), 12-31, 12 hours each, `--cache-ram 0`: SimeronAI's fine-tunes of
+  Qwen3.5-4B and -9B (Tables 9 and 10). No freeze, no failed request, every tool call made, and the same speed as
+  their base models (14.2 against 14.3 t/s, 8.4 against 8.4). llama-server stayed at 0.16-0.27 GB.
+- ¹² The recommended assistant setup again, with the prompt cache off, on VENI (12-31, 12 hours). VENI froze on
+  12-29 when Ministral 3 14B's pinned NPU memory and the default 8 GB prompt cache together ran the board out of
+  RAM (§4.2). This was its first NPU run after that: no freeze, llama-server at 0.1 GB and 10.9 GB of RAM free
+  for the whole run, against 8.6 GB and 2.5 GB with the default cache (¹⁰).
 
 ### 4.12 Coding test
 
