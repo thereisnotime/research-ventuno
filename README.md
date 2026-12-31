@@ -735,6 +735,7 @@ Table 8b. 12-hour soaks, one per engine.
 | Marlin-4B, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off ¹¹ | 2176 | 0 | **0** | 14.2 (13.8–14.8) | 310/310 | 42–47 | 3603 | 18 / 29 s |
 | Marlin-9B, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off ¹¹ | 1314 | 0 | **0** | 8.4 (8.2–8.6) | 187/187 | 38–43 | 5854 | 31 / 48 s |
 | Qwen3-4B-2507, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off, `--cache-ram 0` ¹² | 2250 | 0 | **0** | 15.1 (14.5–15.8) | 321/321 | 37–42 | 3566 | 17 / 27 s |
+| LFM2.5-1.2B, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off ¹³ | 5559 | 0 | **0** | 39.2 (37.8–41.9) | 794/794 | 39–45 | 1173 | 6 / 10 s |
 
 - **None of the three froze** and none slowed down: the average of the last 100 long answers is within about 1% of
   the first 100 in every run, and pinned NPU memory stayed flat (no leak).
@@ -790,6 +791,9 @@ Table 8b. 12-hour soaks, one per engine.
   12-29 when Ministral 3 14B's pinned NPU memory and the default 8 GB prompt cache together ran the board out of
   RAM (§4.2). This was its first NPU run after that: no freeze, llama-server at 0.1 GB and 10.9 GB of RAM free
   for the whole run, against 8.6 GB and 2.5 GB with the default cache (¹⁰).
+- ¹³ LFM2.5-1.2B (VICI, 12-31, 12 hours, `--cache-ram 0`), the lowest-latency pick in §4.2. No freeze and no
+  failed request in 5559 requests, the most of any soak, at 39 t/s with 1.2 GB pinned. It made all 794 tool calls
+  here; in the suite it missed one of 7.
 
 ### 4.12 Coding test
 
