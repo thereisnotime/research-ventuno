@@ -737,6 +737,8 @@ Table 8b. 12-hour soaks, one per engine.
 | Qwen3-4B-2507, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off, `--cache-ram 0` ¹² | 2250 | 0 | **0** | 15.1 (14.5–15.8) | 321/321 | 37–42 | 3566 | 17 / 27 s |
 | LFM2.5-1.2B, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off ¹³ | 5559 | 0 | **0** | 39.2 (37.8–41.9) | 794/794 | 39–45 | 1173 | 6 / 10 s |
 | gpt-oss-20b (MXFP4), llama.cpp CPU ¹⁴ | 975 | 0 | **0** | 7.2 (5.8–8.1) | 139/139 | 36–40 | 0 | 42 / 68 s |
+| Qwen3.5-9B, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off, `--cache-ram 0` ¹⁵ | 1168 | 0 | **0** | 8.0 (7.9–8.2) | 166/166 | 39–44 | 5908 | 35 / 50 s |
+| Qwen3.5-4B, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off, `--cache-ram 0`, 24 h ¹⁵ | 3977 | 0 | **0** | 14.4 (13.9–14.9) | 568/568 | 38–42 | 3591 | 20 / 29 s |
 
 - **None of the three froze** and none slowed down: the average of the last 100 long answers is within about 1% of
   the first 100 in every run, and pinned NPU memory stayed flat (no leak).
@@ -799,6 +801,9 @@ Table 8b. 12-hour soaks, one per engine.
   §4.2. No freeze, no failed request, every tool call made. 423 of its 975 answers have no time to first token in
   the soak log: gpt-oss streams its reasoning first, as a separate field the soak does not time. Its 12 GB model
   is mapped from disk, so the board showed only 3.2 GB of RAM available, flat for the whole run.
+- ¹⁵ With the prompt cache off (01-01): Qwen3.5-9B on VENI for 12 hours, its first run on that board since the
+  freeze, and Qwen3.5-4B on VIDI for 24 hours. No freeze, no failed request, every tool call made, pinned memory
+  flat. Available RAM held at 8.2-8.3 GB on VENI and 10.8 GB on VIDI for the whole run.
 
 ### 4.12 Coding test
 
