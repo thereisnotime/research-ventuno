@@ -739,6 +739,7 @@ Table 8b. 12-hour soaks, one per engine.
 | gpt-oss-20b (MXFP4), llama.cpp CPU ¹⁴ | 975 | 0 | **0** | 7.2 (5.8–8.1) | 139/139 | 36–40 | 0 | 42 / 68 s |
 | Qwen3.5-9B, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off, `--cache-ram 0` ¹⁵ | 1168 | 0 | **0** | 8.0 (7.9–8.2) | 166/166 | 39–44 | 5908 | 35 / 50 s |
 | Qwen3.5-4B, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off, `--cache-ram 0`, 24 h ¹⁵ | 3977 | 0 | **0** | 14.4 (13.9–14.9) | 568/568 | 38–42 | 3591 | 20 / 29 s |
+| Qwen3-4B-2507, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off, `--cache-ram 0`, 24 h ¹⁵ | 4631 | 0 | **0** | 15.6 (15.2–16.3) | 661/661 | 39–48 | 3566 | 17 / 26 s |
 
 - **None of the three froze** and none slowed down: the average of the last 100 long answers is within about 1% of
   the first 100 in every run, and pinned NPU memory stayed flat (no leak).
@@ -804,6 +805,8 @@ Table 8b. 12-hour soaks, one per engine.
 - ¹⁵ With the prompt cache off (01-01): Qwen3.5-9B on VENI for 12 hours, its first run on that board since the
   freeze, and Qwen3.5-4B on VIDI for 24 hours. No freeze, no failed request, every tool call made, pinned memory
   flat. Available RAM held at 8.2-8.3 GB on VENI and 10.8 GB on VIDI for the whole run.
+  Qwen3-4B-2507 for 24 hours on VICI (12-31/01-01) with the cache off: same result, 11.0 GB available throughout,
+  against 2.4-2.6 GB in the 24-hour run with the default cache (¹⁰), at the same speed.
 
 ### 4.12 Coding test
 
