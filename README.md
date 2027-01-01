@@ -1109,6 +1109,10 @@ Table 10. Go, Rust and TypeScript results.
 | Qwen2.5-Coder-3B, kernel 1096, `7635c1f`, HMX off ¹⁷ | llama.cpp NPU | TypeScript | 32 of 39 (82%) | 31 | 20 | 39 | 0 | 1 | 12 |
 | Qwen2.5-Coder-3B, kernel 1096, `7635c1f`, HMX off ¹⁷ | llama.cpp NPU | Go | 10 of 38 (26%) ¹⁷ | 21 | 0 | 33 | 0 | 2 | 23 |
 | Qwen2.5-Coder-3B, kernel 1096, `7635c1f`, HMX off ¹⁷ | llama.cpp NPU | Rust | 23 of 39 (59%) | 20 | 12 | 31 | 0 | 2 | 12 |
+| Qwen2.5-Coder-3B, kernel 1096, `7635c1f`, HMX on, `GGML_HEXAGON_MM_FWHT=2` ¹⁹ | llama.cpp NPU | Python (Table 9) | 34 of 41 (83%) | 35 | 15 | | 0 | | 12 |
+| Qwen2.5-Coder-3B, kernel 1096, `7635c1f`, HMX on, `GGML_HEXAGON_MM_FWHT=2` ¹⁹ | llama.cpp NPU | TypeScript | 32 of 39 (82%) | 30 | 15 | 39 | 0 | 1 | 8 |
+| Qwen2.5-Coder-3B, kernel 1096, `7635c1f`, HMX on, `GGML_HEXAGON_MM_FWHT=2` ¹⁹ | llama.cpp NPU | Go | 13 of 38 (34%) | 22 | 0 | 33 | 0 | 2 | 18 |
+| Qwen2.5-Coder-3B, kernel 1096, `7635c1f`, HMX on, `GGML_HEXAGON_MM_FWHT=2` ¹⁹ | llama.cpp NPU | Rust | 22 of 39 (56%) | 20 | 12 | 30 | 0 | 1 | 9 |
 | Qwen2.5-Coder-3B ¹⁷ | llama.cpp CPU | Python (Table 9) | 34 of 41 (83%) | 33 | 17 | | 0 | | 30 |
 | Qwen2.5-Coder-3B ¹⁷ | llama.cpp CPU | TypeScript | 32 of 39 (82%) | 30 | 17 | 39 | 1 | 1 | 21 |
 | Qwen2.5-Coder-3B ¹⁷ | llama.cpp CPU | Go | 21 of 38 (55%) | 24 | 0 | 33 | 0 | 3 | 43 |
@@ -1178,6 +1182,9 @@ TypeScript (33 against 28) and loses in Go (22 against 26) and Rust (22 against 
 in all three. Ministral 3 3B imports packages that don't exist (`import { sort } from 'util'`, `mathjs`), so only
 21 of its 39 TypeScript replies compile. Ministral 3 14B's run stopped after 202 of 232 tasks when VENI froze (out
 of memory, §4.2): every hidden-test task finished, but only 9 of the 39 TypeScript self-test tasks did.
+¹⁹ HMX on with `GGML_HEXAGON_MM_FWHT=2` (VENI, 01-01), the workaround for the HMX bug (¹⁸ under Table 9). No wedges
+in 232 tasks. The scores match the HMX-off run within a task or three per language, and every language is faster:
+8, 18 and 9 s per task against 12, 23 and 12 s.
 
 ![Coding by language](docs/figures/coding-languages.svg)
 
