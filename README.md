@@ -845,6 +845,7 @@ Table 9. Coding results, 41 tasks per variant.
 | Gemma 4 26B-A4B (MoE, Q2_K) | llama.cpp CPU | 38 (93%) | 38 | 9 ¹¹ | 9 | 0 | 1.7 | 0 | 91 |
 | Qwen2.5-Coder-7B, kernel 1096 ¹⁵ | llama.cpp NPU | 37 (90%) | **38** | 27 | 26 | 0 | 5.7 | **0** | 26 |
 | Qwen2.5-Coder-7B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | 37 (90%) | **38** | 27 | 25 | 0 | 5.7 | 0 | 32 |
+| Qwen2.5-Coder-7B, kernel 1096, `7635c1f`, HMX on, `GGML_HEXAGON_MM_FWHT=2` ¹⁸ | llama.cpp NPU | 37 (90%) | **38** | 27 | 26 | 0 | 5.9 | 0 | 26 |
 | Ministral 3 8B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁷ | llama.cpp NPU | 37 (90%) | 37 | 13 | 13 | 0 | 7.4 | 0 | 45 |
 | Qwen3-4B-Thinking-2507, 8k | llama.cpp CPU | 36 (88%) | **37** | **36** | **34** | 0 | 4.4 | 0 | 1062 |
 | Gemma 4 E4B | App Lab (NPU) | 36 (88%) | **37** | 27 | 24 | 0 | 6.2 | 0 ⁵ | 48 |
@@ -934,6 +935,8 @@ quantization: with the default `GGML_HEXAGON_MM_FWHT=1`, Q4_0 matmuls skip the b
 channel in `blk.1.ffn_norm.weight` then loses too much precision. Forcing the rotation on fixes the replies here: 34 of
 41, the same as HMX off and the CPU, no wedge in 82 tasks, and a median of 12 s per task against 17 s with HMX off.
 So with this setting the model keeps HMX's speed without the wrong output.
+Qwen2.5-Coder-7B, which HMX never broke, gives the same score with the setting (37 of 41, VENI, 01-01) at 26 s per
+task, against 25 s with HMX on and the default and 32 s with HMX off, so forcing the rotation costs next to nothing.
 Turning HMX off costs little: Qwen3.5-9B on `7635c1f` with `GGML_HEXAGON_NHMX=0` (12-28) scores the same 34 of 41
 with no wedge, at a median 50 s per task against 46 s with HMX on `6db905f`. The same holds for the 4B models
 (12-28): Qwen3-4B-2507 scores 35 of 41 as before (median 24 s against 20 s) and Qwen3.5-4B 35 of 41 against 33
