@@ -870,6 +870,7 @@ Table 9. Coding results, 41 tasks per variant.
 | Ministral 3 3B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁷ | llama.cpp NPU | 31 (76%) | 33 | 16 | 15 | 1 | 7.6 | 0 | 22 |
 | Qwen2.5-Coder-3B | llama.cpp NPU | 30 (73%) | 33 | 15 | 13 | 0 | 6.6 | **10** | 18 |
 | Qwen2.5-Coder-3B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | 34 (83%) | 36 | 15 | 14 | 0 | 6.5 | 0 | 17 |
+| Qwen2.5-Coder-3B, kernel 1096, `7635c1f`, HMX on, `GGML_HEXAGON_MM_FWHT=2` ¹⁸ | llama.cpp NPU | 34 (83%) | 35 | 15 | 14 | 0 | 5.6 | 0 | 12 |
 | Qwen2.5-Coder-3B, kernel 1096, `b12244` ¹⁶ | llama.cpp NPU | 30 (73%) | 30 | 16 | 13 | 0 | 5.8 | **10** | 22 |
 | Qwen2.5-Coder-3B, kernel 1096 ¹⁵ | llama.cpp NPU | 0 (0%) ¹⁶ | 3 | 1 | 0 | 1 | 0.1 | 0 | 18 |
 | LFM2-8B-A1B (MoE) | llama.cpp CPU | 29 (71%) | 31 | 17 | 15 | 1 | 4.7 | 0 | 13 |
@@ -923,6 +924,11 @@ and a median of 17 s per task, faster than the `b12244` run with HMX. Until the 
 is the setting to use for this model.
 Qwen2.5-Coder-7B on `7635c1f` with HMX on (12-28) gives exactly the same result as on `6db905f` (37 of 41, no wedge),
 so the HMX bug does not touch every model.
+¹⁸ HMX on with `GGML_HEXAGON_MM_FWHT=2` (VENI, 01-01). In #36109 another user traced the bug to W8A8 activation
+quantization: with the default `GGML_HEXAGON_MM_FWHT=1`, Q4_0 matmuls skip the block-32 FWHT rotation, and an outlier
+channel in `blk.1.ffn_norm.weight` then loses too much precision. Forcing the rotation on fixes the replies here: 34 of
+41, the same as HMX off and the CPU, no wedge in 82 tasks, and a median of 12 s per task against 17 s with HMX off.
+So with this setting the model keeps HMX's speed without the wrong output.
 Turning HMX off costs little: Qwen3.5-9B on `7635c1f` with `GGML_HEXAGON_NHMX=0` (12-28) scores the same 34 of 41
 with no wedge, at a median 50 s per task against 46 s with HMX on `6db905f`. The same holds for the 4B models
 (12-28): Qwen3-4B-2507 scores 35 of 41 as before (median 24 s against 20 s) and Qwen3.5-4B 35 of 41 against 33
