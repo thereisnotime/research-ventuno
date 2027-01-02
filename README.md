@@ -182,7 +182,7 @@ Table 1. Each model's run with the highest tools+quiz score (wedged or crashed r
 |---|---|---|
 | 🏆 General assistant (tools + reasoning), 24/7 | Qwen3-4B-Instruct-2507, llama.cpp NPU, kernel 1096, `7635c1f` with `GGML_HEXAGON_MM_FWHT=2` | 7/7 tools, 12/12 quiz, 15.5 t/s, 35/41 Python at 19 s/task; 0 freezes and every tool call made in its 1096 soaks (Table 8b). On stock kernel 1089 the same model froze the NPU twice in 12 h, so 1096 is required (§5) |
 | 🔁 Always-on, stock kernel 1089 | Qwen3-4B-Instruct-2507, Genie | 16.7 t/s, 0 freezes and 307/307 tool calls in a 12 h soak (Table 8b); 6/7 tools, 10/12 quiz in the suite; no JSON-schema support, so use LFM2-8B-A1B CPU or Gemma 4 E4B App Lab (also 0 freezes) where you need it |
-| 💻 Coding, fast | Qwen2.5-Coder-7B, llama.cpp NPU, kernel 1096, `7635c1f` with `GGML_HEXAGON_MM_FWHT=2` | 37/41 Python at 26 s/task (HMX off: the same score at 32 s, and 35/39 TypeScript, 30/38 Go, 25/39 Rust), 0 freezes in about 600 coding tasks on 1096; only 1/7 tools, so for code completion, not as an assistant. On 1089 it froze the NPU 11 times (§4.12) |
+| 💻 Coding, fast | Qwen2.5-Coder-7B, llama.cpp NPU, kernel 1096, `7635c1f` with `GGML_HEXAGON_MM_FWHT=2` | 37/41 Python, 35/39 TypeScript, 30/38 Go, 25/39 Rust at 26, 15, 36 and 18 s/task (HMX off: the same scores, with 16 to 32% more time per task), 0 freezes in about 830 coding tasks on 1096; only 1/7 tools, so for code completion, not as an assistant. On 1089 it froze the NPU 11 times (§4.12) |
 | 💻 Coding, best score | gpt-oss-20b (MXFP4), llama.cpp, CPU | 39/41 HumanEval subset (95%), but 91 s/task and 12 GB; 85 / 87 / 82% in TypeScript / Go / Rust. Gemma 4 12B CPU and Muse Glimmer 30B CPU also reach 39/41 in Python, at 155 and 404 s/task; §4.12 |
 | 🤖 Agentic coding (edit files, run tests) | none | Best was 22 of 225 (10%) in Aider Polyglot; no model here is usable for it (§4.12) |
 | ⚡ Lowest latency | LFM2.5-1.2B, llama.cpp, NPU | 29 t/s, 1264 t/s prefill, 6/7 tools, 2.5 GB |
@@ -1121,6 +1121,10 @@ Table 10. Go, Rust and TypeScript results.
 | Qwen2.5-Coder-7B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | TypeScript | 35 of 39 (90%) | 33 | 24 | 39 | 1 | 0 | 22 |
 | Qwen2.5-Coder-7B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Go | 30 of 38 (79%) | 28 | 16 | 37 | 1 | 0 | 43 |
 | Qwen2.5-Coder-7B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Rust | 25 of 39 (64%) | 27 | 21 | 33 | 2 | 0 | 24 |
+| Qwen2.5-Coder-7B, kernel 1096, `7635c1f`, HMX on, `GGML_HEXAGON_MM_FWHT=2` ¹⁹ | llama.cpp NPU | Python (Table 9) | 37 of 41 (90%) | 38 | 27 | | 0 | | 26 |
+| Qwen2.5-Coder-7B, kernel 1096, `7635c1f`, HMX on, `GGML_HEXAGON_MM_FWHT=2` ¹⁹ | llama.cpp NPU | TypeScript | 35 of 39 (90%) | 34 | 26 | 39 | 1 | 0 | 15 |
+| Qwen2.5-Coder-7B, kernel 1096, `7635c1f`, HMX on, `GGML_HEXAGON_MM_FWHT=2` ¹⁹ | llama.cpp NPU | Go | 30 of 38 (79%) | 28 | 17 | 37 | 1 | 0 | 36 |
+| Qwen2.5-Coder-7B, kernel 1096, `7635c1f`, HMX on, `GGML_HEXAGON_MM_FWHT=2` ¹⁹ | llama.cpp NPU | Rust | 25 of 39 (64%) | 27 | 21 | 33 | 2 | 0 | 18 |
 | Ministral 3 14B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁸ | llama.cpp NPU | Python (Table 9) | 35 of 41 (85%) | 34 | 23 | | 1 | | 68 |
 | Ministral 3 14B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁸ | llama.cpp NPU | TypeScript | 33 of 39 (85%) | 9 of 9 | 4 of 9 | 37 | 0 | 0 | 33 |
 | Ministral 3 14B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁸ | llama.cpp NPU | Go | 28 of 38 (74%) | 30 | 16 | 35 | 1 | 0 | 76 |
@@ -1216,7 +1220,8 @@ in all three. Ministral 3 3B imports packages that don't exist (`import { sort }
 of memory, §4.2): every hidden-test task finished, but only 9 of the 39 TypeScript self-test tasks did.
 ¹⁹ HMX on with `GGML_HEXAGON_MM_FWHT=2` (VENI, 01-01), the workaround for the HMX bug (¹⁸ under Table 9). No wedges
 in 232 tasks. The scores match the HMX-off run within a task or three per language, and every language is faster:
-8, 18 and 9 s per task against 12, 23 and 12 s.
+8, 18 and 9 s per task against 12, 23 and 12 s. Qwen2.5-Coder-7B with the setting (VICI, 01-02) scores exactly what it
+scored with HMX off in every language, with no wedge in 232 tasks, at 15, 36 and 18 s per task against 22, 43 and 24 s.
 
 ![Coding by language](docs/figures/coding-languages.svg)
 
