@@ -952,6 +952,26 @@ with no wedge, at a median 50 s per task against 46 s with HMX on `6db905f`. The
 26 s) and FrogNano-4B 34 of 41 (29 s against 26 s), again without a wedge. LFM2.5-1.2B drops from 18 to 16 of 41,
 within the spread of a model this small (17 on 1089), at 8 s against 7 s.
 
+HMX on with `GGML_HEXAGON_MM_FWHT=2` against HMX off, the other NPU models (kernel 1096, `7635c1f`, VICI, 01-01/02;
+HMX off rows from 12-28/30). Hidden-test passes of 41 and median time per task. No wedge in any of the 738 tasks.
+
+| Model | HMX off | HMX on, FWHT=2 | s/task off | s/task on |
+|---|---|---|---|---|
+| Qwen3-4B-2507 | 35 | 35 | 24 | 19 |
+| Qwen3.5-4B | 35 | 36 | 29 | 24 |
+| Qwen3.5-9B | 34 | 35 | 50 | 40 |
+| FrogNano-4B | 34 | 35 | 29 | 24 |
+| LFM2.5-1.2B | 16 | 17 | 8 | 7 |
+| Ministral 3 3B | 31 | 29 | 22 | 17 |
+| Ministral 3 8B | 37 | 36 | 45 | 34 |
+| Marlin-4B | 32 | 31 | 17 | 11 |
+| Marlin-9B | 35 | 35 | 27 | 17 |
+| Qwen2.5-Coder-3B | 34 | 34 | 17 | 12 |
+| Qwen2.5-Coder-7B | 37 | 37 | 32 | 26 |
+
+Scores move by at most two tasks either way, within the run-to-run noise of a 41-task test, and every model is faster,
+by 14 to 37%. So with `GGML_HEXAGON_MM_FWHT=2` HMX is worth turning back on for every model tested here.
+
 - **gpt-oss-20b is the best coder on the board**, 39 of 41, on the CPU at about 8.5 t/s. It is a 21B MoE with
   3.6B active parameters, so it is fast for its size, but its 12 GB of weights leave little of the 15 GB RAM.
   It froze the board once by running it out of memory (§5). Locking the weights in RAM (`mmap+mlock`) did not
