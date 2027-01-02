@@ -1188,6 +1188,9 @@ Table 10. Go, Rust and TypeScript results.
 | LFM2.5-1.2B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | TypeScript | 12 of 39 (31%) | 17 | 5 | 29 | 1 | 0 | 8 |
 | LFM2.5-1.2B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Go | 6 of 38 (16%) | 6 | 3 | 17 | 1 | 0 | 11 |
 | LFM2.5-1.2B, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Rust | 5 of 39 (13%) | 3 | 2 | 11 | 1 | 0 | 7 |
+| LFM2.5-1.2B, kernel 1096, `7635c1f`, HMX on, `GGML_HEXAGON_MM_FWHT=2` ¹⁹ | llama.cpp NPU | TypeScript | 11 of 39 (28%) | 16 | 4 | 28 | 1 | 0 | 7 |
+| LFM2.5-1.2B, kernel 1096, `7635c1f`, HMX on, `GGML_HEXAGON_MM_FWHT=2` ¹⁹ | llama.cpp NPU | Go | 8 of 38 (21%) | 7 | 3 | 17 | 0 | 0 | 9 |
+| LFM2.5-1.2B, kernel 1096, `7635c1f`, HMX on, `GGML_HEXAGON_MM_FWHT=2` ¹⁹ | llama.cpp NPU | Rust | 5 of 39 (13%) | 4 | 2 | 11 | 1 | 0 | 6 |
 | Qwen3-4B-Thinking-2507 (stopped early) | llama.cpp CPU | Go | 4 of 38 (11%) | 0 | 0 | | 0 | 71 | 572 |
 | Qwen3-4B-Thinking-2507 (stopped early) | llama.cpp CPU | Rust | 3 of 39 (8%) | 1 of 3 | 1 of 3 | | 0 | 34 | 567 |
 | Qwen3-4B-Thinking-2507, 12k | llama.cpp CPU | Python (Table 9, 8k) | 36 of 41 (88%) | 37 | 36 | | 0 | | 1062 |
@@ -1236,7 +1239,8 @@ scored with HMX off in every language, with no wedge in 232 tasks, at 15, 36 and
 Qwen3-4B-2507 with the setting (VICI, 01-02): 30 / 30 / 27 against 30 / 31 / 29 with HMX off, no wedge, at 12, 31
 and 24 s per task against 18, 39 and 28 s. Qwen3.5-4B: 31 / 25 / 25 against 28 / 26 / 27, no wedge, at 17, 32
 and 25 s against 23, 39 and 31 s. Qwen3.5-9B: 32 / 26 / 27 against 33 / 27 / 27, no wedge, at 30, 81 and 51 s
-against 37, 84 and 59 s. The other NPU models follow on VICI and VIDI.
+against 37, 84 and 59 s. LFM2.5-1.2B: 11 / 8 / 5 against 12 / 6 / 5, no wedge, at 7, 9 and 6 s against 8, 11
+and 7 s. The other NPU models follow on VICI and VIDI.
 
 ![Coding by language](docs/figures/coding-languages.svg)
 
