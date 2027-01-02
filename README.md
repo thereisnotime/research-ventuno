@@ -1113,6 +1113,9 @@ Table 10. Go, Rust and TypeScript results.
 | Qwen3-4B-2507, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | TypeScript | 30 of 39 (77%) | 33 | 20 | 37 | 0 | 0 | 18 |
 | Qwen3-4B-2507, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Go | 31 of 38 (82%) | 31 | 23 | 37 | 1 | 0 | 39 |
 | Qwen3-4B-2507, kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Rust | 29 of 39 (74%) | 29 | 12 | 35 | 1 | 0 | 28 |
+| Qwen3-4B-2507, kernel 1096, `7635c1f`, HMX on, `GGML_HEXAGON_MM_FWHT=2` ¹⁹ | llama.cpp NPU | TypeScript | 30 of 39 (77%) | 32 | 20 | 36 | 1 | 0 | 12 |
+| Qwen3-4B-2507, kernel 1096, `7635c1f`, HMX on, `GGML_HEXAGON_MM_FWHT=2` ¹⁹ | llama.cpp NPU | Go | 30 of 38 (79%) | 32 | 24 | 37 | 4 | 0 | 31 |
+| Qwen3-4B-2507, kernel 1096, `7635c1f`, HMX on, `GGML_HEXAGON_MM_FWHT=2` ¹⁹ | llama.cpp NPU | Rust | 27 of 39 (69%) | 26 | 15 | 33 | 2 | 0 | 24 |
 | Qwen2.5-Coder-7B | llama.cpp NPU | Python (Table 9) | 34 of 41 (83%) | 32 | 22 | | 0 | | 31 |
 | Qwen2.5-Coder-7B | llama.cpp NPU | TypeScript | 33 of 39 (85%) ⁶ | 30 | 22 | 37 | 1 | 0 | 18 |
 | Qwen2.5-Coder-7B | llama.cpp NPU | Go | 29 of 38 (76%) ⁶ | 26 | 16 | 36 | 1 | 0 | 45 |
@@ -1222,6 +1225,8 @@ of memory, §4.2): every hidden-test task finished, but only 9 of the 39 TypeScr
 in 232 tasks. The scores match the HMX-off run within a task or three per language, and every language is faster:
 8, 18 and 9 s per task against 12, 23 and 12 s. Qwen2.5-Coder-7B with the setting (VICI, 01-02) scores exactly what it
 scored with HMX off in every language, with no wedge in 232 tasks, at 15, 36 and 18 s per task against 22, 43 and 24 s.
+Qwen3-4B-2507 with the setting (VICI, 01-02): 30 / 30 / 27 against 30 / 31 / 29 with HMX off, no wedge, at 12, 31
+and 24 s per task against 18, 39 and 28 s. The other NPU models follow on VICI.
 
 ![Coding by language](docs/figures/coding-languages.svg)
 
