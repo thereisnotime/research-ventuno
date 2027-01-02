@@ -1101,6 +1101,9 @@ Table 10. Go, Rust and TypeScript results.
 | Qwen3.5-4B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | TypeScript | 28 of 39 (72%) | 29 | 22 | 36 | 2 | 2 | 23 |
 | Qwen3.5-4B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Go | 26 of 38 (68%) | 22 | 0 | 31 | 0 | 4 | 39 |
 | Qwen3.5-4B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Rust | 27 of 39 (69%) | 22 | 21 | 31 | 1 | 5 | 31 |
+| Qwen3.5-4B (Q4_0), kernel 1096, `7635c1f`, HMX on, `GGML_HEXAGON_MM_FWHT=2` ¹⁹ | llama.cpp NPU | TypeScript | 31 of 39 (79%) | 27 | 24 | 38 | 3 | 2 | 17 |
+| Qwen3.5-4B (Q4_0), kernel 1096, `7635c1f`, HMX on, `GGML_HEXAGON_MM_FWHT=2` ¹⁹ | llama.cpp NPU | Go | 25 of 38 (66%) | 24 | 1 | 31 | 0 | 8 | 32 |
+| Qwen3.5-4B (Q4_0), kernel 1096, `7635c1f`, HMX on, `GGML_HEXAGON_MM_FWHT=2` ¹⁹ | llama.cpp NPU | Rust | 25 of 39 (64%) | 21 | 20 | 29 | 2 | 7 | 25 |
 | Marlin-4B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁸ | llama.cpp NPU | Python (Table 9) | 32 of 41 (78%) | 30 | 15 | | 1 | | 17 |
 | Marlin-4B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁸ | llama.cpp NPU | TypeScript | 33 of 39 (85%) | 28 | 18 | 37 | 3 | 0 | 18 |
 | Marlin-4B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁸ | llama.cpp NPU | Go | 22 of 38 (58%) | 25 | 1 | 29 | 0 | 5 | 33 |
@@ -1226,7 +1229,8 @@ in 232 tasks. The scores match the HMX-off run within a task or three per langua
 8, 18 and 9 s per task against 12, 23 and 12 s. Qwen2.5-Coder-7B with the setting (VICI, 01-02) scores exactly what it
 scored with HMX off in every language, with no wedge in 232 tasks, at 15, 36 and 18 s per task against 22, 43 and 24 s.
 Qwen3-4B-2507 with the setting (VICI, 01-02): 30 / 30 / 27 against 30 / 31 / 29 with HMX off, no wedge, at 12, 31
-and 24 s per task against 18, 39 and 28 s. The other NPU models follow on VICI.
+and 24 s per task against 18, 39 and 28 s. Qwen3.5-4B: 31 / 25 / 25 against 28 / 26 / 27, no wedge, at 17, 32
+and 25 s against 23, 39 and 31 s. The other NPU models follow on VICI.
 
 ![Coding by language](docs/figures/coding-languages.svg)
 
