@@ -743,6 +743,7 @@ Table 8b. 12-hour soaks, one per engine.
 | Qwen3-4B-2507, llama.cpp NPU, kernel 1096, `7635c1f`, HMX off, `--cache-ram 0`, 24 h ¹⁵ | 4631 | 0 | **0** | 15.6 (15.2–16.3) | 661/661 | 39–48 | 3566 | 17 / 26 s |
 | Qwen3-4B-2507, llama.cpp NPU, kernel 1096, `7635c1f`, HMX on, `GGML_HEXAGON_MM_FWHT=2`, `--cache-ram 0` ¹⁶ | 2430 | 0 | **0** | 15.5 (15.0–16.4) | 347/347 | 37–42 | 3566 | 16 / 26 s |
 | Qwen2.5-Coder-3B, llama.cpp NPU, kernel 1096, `7635c1f`, HMX on, `GGML_HEXAGON_MM_FWHT=2`, `--cache-ram 0` ¹⁶ | 3585 | 0 | **0** | 19.9 (19.2–20.8) | 0/512 | 31–42 | 2554 | 10 / 20 s |
+| Qwen3.5-9B, llama.cpp NPU, kernel 1096, `7635c1f`, HMX on, `GGML_HEXAGON_MM_FWHT=2`, `--cache-ram 0` ¹⁶ | 1290 | 0 | **0** | 8.3 (8.1–8.5) | 184/184 | 39–44 | 5908 | 31 / 48 s |
 
 - **None of the three froze** and none slowed down: the average of the last 100 long answers is within about 1% of
   the first 100 in every run, and pinned NPU memory stayed flat (no leak).
@@ -815,7 +816,8 @@ Table 8b. 12-hour soaks, one per engine.
   Generation speed is the same as with HMX off (15.5 against 15.6 t/s); HMX speeds up prompt processing, which the
   coding runs show and these short soak prompts barely use. Qwen2.5-Coder-3B, the model the bug hit, ran the same
   12 hours on VENI (01-01/02): no freeze, no failed request, pinned memory flat at 2554 MB. Like Coder-7B it never
-  calls a tool (0/512).
+  calls a tool (0/512). Qwen3.5-9B, the largest NPU model, ran 12 hours with the setting on VIDI (01-02): no
+  freeze, every tool call made, pinned memory flat at 5908 MB, 8.3 t/s against 8.0 with HMX off.
 
 ### 4.12 Coding test
 
@@ -1085,6 +1087,9 @@ Table 10. Go, Rust and TypeScript results.
 | Qwen3.5-9B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | TypeScript | 33 of 39 (85%) | 31 | 28 | 38 | 1 | 2 | 37 |
 | Qwen3.5-9B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Go | 27 of 38 (71%) | 31 | 20 | 29 | 1 | 6 | 84 |
 | Qwen3.5-9B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁶ | llama.cpp NPU | Rust | 27 of 39 (69%) | 28 | 19 | 33 | 1 | 2 | 59 |
+| Qwen3.5-9B (Q4_0), kernel 1096, `7635c1f`, HMX on, `GGML_HEXAGON_MM_FWHT=2` ¹⁹ | llama.cpp NPU | TypeScript | 32 of 39 (82%) | 29 | 30 | 38 | 4 | 2 | 30 |
+| Qwen3.5-9B (Q4_0), kernel 1096, `7635c1f`, HMX on, `GGML_HEXAGON_MM_FWHT=2` ¹⁹ | llama.cpp NPU | Go | 26 of 38 (68%) | 30 | 17 | 30 | 1 | 6 | 81 |
+| Qwen3.5-9B (Q4_0), kernel 1096, `7635c1f`, HMX on, `GGML_HEXAGON_MM_FWHT=2` ¹⁹ | llama.cpp NPU | Rust | 27 of 39 (69%) | 28 | 20 | 30 | 1 | 2 | 51 |
 | Marlin-9B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁸ | llama.cpp NPU | Python (Table 9) | 35 of 41 (85%) | 36 | 28 | | 1 | | 27 |
 | Marlin-9B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁸ | llama.cpp NPU | TypeScript | 32 of 39 (82%) | 30 | 24 | 38 | 1 | 0 | 28 |
 | Marlin-9B (Q4_0), kernel 1096, `7635c1f`, HMX off ¹⁸ | llama.cpp NPU | Go | 28 of 38 (74%) | 22 | 8 | 36 | 2 | 3 | 60 |
@@ -1230,7 +1235,8 @@ in 232 tasks. The scores match the HMX-off run within a task or three per langua
 scored with HMX off in every language, with no wedge in 232 tasks, at 15, 36 and 18 s per task against 22, 43 and 24 s.
 Qwen3-4B-2507 with the setting (VICI, 01-02): 30 / 30 / 27 against 30 / 31 / 29 with HMX off, no wedge, at 12, 31
 and 24 s per task against 18, 39 and 28 s. Qwen3.5-4B: 31 / 25 / 25 against 28 / 26 / 27, no wedge, at 17, 32
-and 25 s against 23, 39 and 31 s. The other NPU models follow on VICI.
+and 25 s against 23, 39 and 31 s. Qwen3.5-9B: 32 / 26 / 27 against 33 / 27 / 27, no wedge, at 30, 81 and 51 s
+against 37, 84 and 59 s. The other NPU models follow on VICI and VIDI.
 
 ![Coding by language](docs/figures/coding-languages.svg)
 
